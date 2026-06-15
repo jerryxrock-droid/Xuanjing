@@ -274,12 +274,17 @@ struct MBTICard: View {
 
     var body: some View {
         VStack(spacing: Theme.Spacing.xs) {
+            Image(mbti.id)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(height: 60)
+
             Text(mbti.id)
-                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                .font(.system(size: 12, weight: .bold, design: .monospaced))
                 .foregroundColor(ThemeColors.palaceGold)
 
             Text(mbti.name)
-                .font(.system(size: 10))
+                .font(.system(size: 9))
                 .foregroundColor(ThemeColors.moonlightSilver)
         }
         .padding(Theme.Spacing.sm)
@@ -312,8 +317,13 @@ struct MBTIDetailView: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
                 // 头部
                 VStack(spacing: Theme.Spacing.md) {
+                    Image(mbti.id)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(height: 120)
+
                     Text(mbti.id)
-                        .font(.system(size: 40, weight: .bold, design: .monospaced))
+                        .font(.system(size: 32, weight: .bold, design: .monospaced))
                         .foregroundColor(ThemeColors.palaceGold)
 
                     Text(mbti.name)
@@ -532,9 +542,11 @@ struct TarotDetailView: View {
                             .fill(ThemeColors.nebulaPurple)
                             .frame(width: 120, height: 180)
 
-                        Text(card.cardSymbol)
-                            .font(.system(size: 50))
-                            .foregroundColor(ThemeColors.palaceGold)
+                        Image("tarot_\(card.id)")
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: 110, height: 170)
+                            .cornerRadius(Theme.CornerRadius.small)
                     }
 
                     Text(card.nameCN)
