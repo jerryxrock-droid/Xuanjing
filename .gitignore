@@ -1,0 +1,38 @@
+# Xcode
+.DS_Store
+*.xcuserstate
+*.xcsettings
+*.pbxuser
+!*.pbxuser.sample
+*.mode1v3
+*.mode2v3
+*.moved-aside
+*.xccheckout
+*.xcscmblueprint
+DerivedData/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# CocoaPods
+Pods/
+
+# Carthage
+Carthage/Build/
+
+# Swift Package Manager
+.swiftpm/
+Packages/
+
+# XcodeGen
+*.xcodeproj
+!.xcodeproj/project.pbxproj.sample
+
+# Build logs
+build/
+Logs/
+
+# Environment
+.env
+*.env.local

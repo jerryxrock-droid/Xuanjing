@@ -1,0 +1,30 @@
+{
+  "images" : [
+    { "filename" : "0-fool.png", "idiom" : "universal" },
+    { "filename" : "1-magician.png", "idiom" : "universal" },
+    { "filename" : "2-highpriestess.png", "idiom" : "universal" },
+    { "filename" : "3-empress.png", "idiom" : "universal" },
+    { "filename" : "4-emperor.png", "idiom" : "universal" },
+    { "filename" : "5-hierophant.png", "idiom" : "universal" },
+    { "filename" : "6-lovers.png", "idiom" : "universal" },
+    { "filename" : "7-chariot.png", "idiom" : "universal" },
+    { "filename" : "8-strength.png", "idiom" : "universal" },
+    { "filename" : "9-hermit.png", "idiom" : "universal" },
+    { "filename" : "10-wheel.png", "idiom" : "universal" },
+    { "filename" : "11-justice.png", "idiom" : "universal" },
+    { "filename" : "12-hangedman.png", "idiom" : "universal" },
+    { "filename" : "13-death.png", "idiom" : "universal" },
+    { "filename" : "14-temperance.png", "idiom" : "universal" },
+    { "filename" : "15-devil.png", "idiom" : "universal" },
+    { "filename" : "16-tower.png", "idiom" : "universal" },
+    { "filename" : "17-star.png", "idiom" : "universal" },
+    { "filename" : "18-moon.png", "idiom" : "universal" },
+    { "filename" : "19-sun.png", "idiom" : "universal" },
+    { "filename" : "20-judgement.png", "idiom" : "universal" },
+    { "filename" : "21-world.png", "idiom" : "universal" }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

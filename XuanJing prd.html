@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>玄镜 · 产品需求文档 v2.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#1a1714;--ink2:#3d3830;--ink3:#6b6055;
+  --gold:#b8902a;--goldL:#d4a843;--goldP:#f0e4c0;--goldD:rgba(184,144,42,.15);
+  --paper:#faf6ee;--paper2:#f3edd8;--paper3:#e8dfc4;
+  --deep:#0d0b09;--red:#8b2020;--teal:#1a5c5c;--purple:#3d2b6b;--purpleL:#6b4fa0;
+  --border:rgba(184,144,42,.25);--shadow:0 2px 24px rgba(26,23,20,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.8}
+code{font-family:'SF Mono',Consolas,'Courier New',monospace;font-size:13px;background:var(--paper2);padding:2px 6px;border-radius:3px}
+a{color:var(--gold);text-decoration:none}
+
+.cover{background:var(--deep);color:var(--goldP);padding:80px 60px 64px;position:relative;overflow:hidden}
+.cover::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 10%,rgba(184,144,42,.08) 0%,transparent 70%),radial-gradient(ellipse 40% 60% at 80% 80%,rgba(61,43,107,.3) 0%,transparent 70%)}
+.cover-inner{position:relative;max-width:900px;margin:0 auto}
+.cover-tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);border:.5px solid rgba(184,144,42,.4);display:inline-block;padding:4px 12px;border-radius:2px;margin-bottom:32px}
+.cover h1{font-family:'Noto Serif SC',serif;font-size:56px;font-weight:700;letter-spacing:.05em;line-height:1.1;margin-bottom:8px;color:var(--goldP)}
+.cover-sub{font-size:18px;color:rgba(240,228,192,.6);letter-spacing:.08em;margin-bottom:48px}
+.cover-meta{display:flex;gap:40px;font-size:13px;color:rgba(240,228,192,.5);border-top:.5px solid rgba(184,144,42,.2);padding-top:24px;flex-wrap:wrap}
+.cover-meta span{color:var(--gold);font-weight:500}
+.divider-gold{height:1px;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent);margin:0 0 32px;opacity:.4}
+
+.page{max-width:900px;margin:0 auto;padding:0 40px 80px}
+
+.toc{background:var(--paper2);border:.5px solid var(--border);border-radius:4px;padding:32px 40px;margin:48px 0}
+.toc-title{font-family:'Noto Serif SC',serif;font-size:13px;letter-spacing:.15em;color:var(--gold);margin-bottom:20px}
+.toc-list{list-style:none;columns:2;column-gap:40px}
+.toc-list li{margin-bottom:8px;break-inside:avoid}
+.toc-list a{color:var(--ink2);text-decoration:none;font-size:13px;display:flex;align-items:baseline;gap:8px}
+.toc-list a:hover{color:var(--gold)}
+.toc-num{font-size:10px;color:var(--gold);min-width:20px;font-variant-numeric:tabular-nums}
+
+section{margin-bottom:56px}
+.section-header{display:flex;align-items:center;gap:16px;margin-bottom:28px;padding-bottom:16px;border-bottom:.5px solid var(--border)}
+.section-num{font-family:'Noto Serif SC',serif;font-size:11px;color:var(--gold);background:var(--paper2);border:.5px solid var(--border);width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:2px;flex-shrink:0}
+h2{font-family:'Noto Serif SC',serif;font-size:22px;font-weight:500;color:var(--ink);letter-spacing:.03em}
+h3{font-size:15px;font-weight:500;color:var(--ink2);margin:28px 0 12px;letter-spacing:.02em}
+h3::before{content:'◆ ';color:var(--gold);font-size:10px}
+h4{font-size:14px;font-weight:500;color:var(--ink2);margin:20px 0 8px}
+p{color:var(--ink2);margin-bottom:12px}
+
+.infobox{background:var(--paper2);border-left:2px solid var(--gold);padding:16px 20px;border-radius:0 4px 4px 0;margin:16px 0;font-size:14px;color:var(--ink2)}
+.infobox.purple{border-color:var(--purpleL)}.infobox.teal{border-color:var(--teal)}.infobox.red{border-color:var(--red)}
+.infobox-label{font-size:10px;letter-spacing:.15em;font-weight:500;text-transform:uppercase;margin-bottom:8px}
+.infobox.purple .infobox-label{color:var(--purpleL)}.infobox.teal .infobox-label{color:var(--teal)}.infobox.red .infobox-label{color:var(--red)}
+
+.table-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:var(--paper2);font-weight:500;color:var(--gold);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:10px 14px;border-bottom:.5px solid var(--border);color:var(--ink2);vertical-align:top}
+tr:last-child td{border-bottom:none}tr:hover td{background:var(--paper2)}
+
+.screens-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin:24px 0}
+.screen-card{background:var(--paper2);border:.5px solid var(--border);border-radius:4px;padding:20px}
+.screen-card-num{font-size:10px;letter-spacing:.15em;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.screen-card h4{font-family:'Noto Serif SC',serif;font-size:15px;font-weight:500;color:var(--ink);margin-bottom:10px}
+.screen-card p{font-size:13px;color:var(--ink3);line-height:1.65;margin:0}
+
+.flow{display:flex;flex-direction:column;gap:0;margin:20px 0}
+.flow-step{display:flex;gap:16px;align-items:flex-start}
+.flow-step-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:32px}
+.flow-dot{width:32px;height:32px;background:var(--paper2);border:1px solid var(--gold);border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC',serif;font-size:12px;color:var(--gold);flex-shrink:0}
+.flow-line{width:.5px;flex:1;min-height:24px;background:var(--border);margin:4px 0}
+.flow-content{padding:4px 0 24px 8px;flex:1}
+.flow-title{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:6px}
+.flow-desc{font-size:13px;color:var(--ink3);line-height:1.65}
+.flow-sub{margin-top:10px;padding-left:12px;border-left:.5px solid var(--border)}
+.flow-sub li{font-size:13px;color:var(--ink3);margin-bottom:4px;list-style:none}
+.flow-sub li::before{content:'· ';color:var(--gold)}
+
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:2px;margin:2px;font-weight:500;letter-spacing:.04em}
+.tag-must{background:rgba(139,32,32,.1);color:var(--red);border:.5px solid rgba(139,32,32,.3)}
+.tag-should{background:rgba(26,92,92,.1);color:var(--teal);border:.5px solid rgba(26,92,92,.3)}
+.tag-nice{background:rgba(184,144,42,.1);color:#8a6a1a;border:.5px solid rgba(184,144,42,.3)}
+
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0}
+.metric-card{background:var(--paper2);border:.5px solid var(--border);border-radius:4px;padding:16px}
+.metric-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px}
+.metric-value{font-family:'Noto Serif SC',serif;font-size:22px;font-weight:500;color:var(--gold)}
+.metric-sub{font-size:12px;color:var(--ink3);margin-top:4px}
+
+.risk-high{color:var(--red);font-weight:500}.risk-med{color:#8a6a1a;font-weight:500}.risk-low{color:var(--teal);font-weight:500}
+.callout{background:rgba(61,43,107,.06);border:.5px solid rgba(61,43,107,.2);border-radius:4px;padding:16px 20px;margin:16px 0;font-size:14px;color:var(--ink2)}
+.callout strong{color:var(--purpleL)}
+
+.state-row{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:0;margin-bottom:6px;font-size:13px}
+.state-box{background:var(--paper2);border:.5px solid var(--border);padding:8px 12px;border-radius:2px;color:var(--ink2)}
+.state-arrow{text-align:center;color:var(--gold);font-size:16px}
+
+.term-table td:first-child{font-weight:500;color:var(--red)}
+.term-table td:last-child{color:var(--teal)}
+
+.wireframe{background:var(--deep);border-radius:12px;padding:20px;margin:16px 0;color:var(--goldP);font-size:13px;line-height:1.7;font-family:'Noto Sans SC',sans-serif;position:relative;overflow:hidden}
+.wireframe::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(184,144,42,.04),transparent 70%);pointer-events:none}
+.wireframe .wf-title{font-size:11px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;margin-bottom:12px;position:relative}
+.wireframe .wf-row{display:flex;gap:8px;margin-bottom:8px;position:relative}
+.wireframe .wf-box{background:rgba(255,255,255,.04);border:.5px solid rgba(184,144,42,.15);border-radius:6px;padding:8px 12px;flex:1}
+.wireframe .wf-box.highlight{border-color:rgba(184,144,42,.4);background:rgba(184,144,42,.06)}
+.wireframe .wf-center{text-align:center;position:relative}
+.wireframe .wf-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;margin:6px 0;position:relative}
+.wireframe .wf-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--goldL))}
+.wireframe .wf-mini-card{display:inline-block;background:rgba(255,255,255,.04);border:.5px solid rgba(184,144,42,.15);border-radius:6px;padding:10px;text-align:center;width:70px;margin:0 4px}
+.wireframe .wf-mini-card .mc-sym{font-size:20px;display:block}
+.wireframe .wf-mini-card .mc-name{font-size:10px;color:var(--gold);display:block;margin-top:2px}
+.wireframe .wf-mini-card .mc-pos{font-size:9px;color:rgba(240,228,192,.5);display:block}
+.wireframe .wf-btn{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--goldL));color:var(--deep);border-radius:8px;padding:10px 24px;font-size:13px;font-weight:500;margin-top:12px}
+.wireframe .wf-chart{display:flex;align-items:flex-end;gap:6px;height:80px;padding:8px 0;justify-content:center}
+.wireframe .wf-chart-bar{width:28px;border-radius:3px 3px 0 0;background:linear-gradient(0deg,rgba(184,144,42,.2),var(--gold));position:relative}
+.wireframe .wf-chart-label{font-size:9px;color:rgba(240,228,192,.4);text-align:center;margin-top:4px}
+
+.privacy-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--paper2);border:.5px solid var(--border);border-radius:2px;flex-shrink:0;font-size:14px;margin-right:8px}
+
+footer{background:var(--deep);color:rgba(240,228,192,.3);text-align:center;padding:32px;font-size:12px;letter-spacing:.08em}
+footer span{color:var(--gold)}
+
+@media print{.cover{-webkit-print-color-adjust:exact}body{font-size:13px}}
+@media(max-width:600px){.page{padding:0 20px 60px}.cover{padding:48px 24px 40px}.cover h1{font-size:36px}.cover-meta{flex-direction:column;gap:12px}.toc-list{columns:1}.screens-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ══ COVER ══ -->
+<div class="cover">
+  <div class="cover-inner">
+    <div class="cover-tag">Product Requirements Document · v2.0</div>
+    <h1>玄镜</h1>
+    <div class="cover-sub">Mystic Mirror · 星座 × MBTI × 意象牌 综合自我探索 iOS App</div>
+    <div class="divider-gold"></div>
+    <div class="cover-meta">
+      <div>版本 <span>v2.0</span></div>
+      <div>平台 <span>iOS 16+（SwiftUI）</span></div>
+      <div>作者 <span>产品团队</span></div>
+      <div>日期 <span>2026年6月</span></div>
+      <div>状态 <span>待评审</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BODY ══ -->
+<div class="page">
+
+  <!-- TOC -->
+  <nav class="toc">
+    <div class="toc-title">目录</div>
+    <ul class="toc-list">
+      <li><a href="#s1"><span class="toc-num">01</span>产品概述与目标</a></li>
+      <li><a href="#s2"><span class="toc-num">02</span>用户画像</a></li>
+      <li><a href="#s3"><span class="toc-num">03</span>整体信息架构</a></li>
+      <li><a href="#s4"><span class="toc-num">04</span>页面详细交互设计</a></li>
+      <li><a href="#s5"><span class="toc-num">05</span>核心数据与算法</a></li>
+      <li><a href="#s6"><span class="toc-num">06</span>动效规范</a></li>
+      <li><a href="#s7"><span class="toc-num">07</span>视觉设计规范</a></li>
+      <li><a href="#s8"><span class="toc-num">08</span>用词规范与合规说明</a></li>
+      <li><a href="#s9"><span class="toc-num">09</span>用户隐私与数据安全</a></li>
+      <li><a href="#s10"><span class="toc-num">10</span>非功能性需求</a></li>
+      <li><a href="#s11"><span class="toc-num">11</span>迭代路线图</a></li>
+      <li><a href="#s12"><span class="toc-num">12</span>验收标准与成功指标</a></li>
+      <li><a href="#s13"><span class="toc-num">13</span>风险与对策</a></li>
+      <li><a href="#s14"><span class="toc-num">14</span>附录</a></li>
+    </ul>
+  </nav>
+
+  <!-- ══ 1. 产品概述 ══ -->
+  <section id="s1">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <h2>产品概述与目标</h2>
+    </div>
+
+    <h3>背景与问题</h3>
+    <p>当代年轻用户（18–35岁）对星座、MBTI、塔罗牌等自我认知工具的兴趣持续旺盛。但市场上的相关 App 普遍存在三个痛点：<strong>内容孤立</strong>（三者各自为营，缺乏融合）、<strong>体验粗糙</strong>（UI 廉价，动效简陋）、<strong>千篇一律</strong>（解读文案模板化，无法体现个体差异，读完没有行动指引）。</p>
+
+    <h3>产品定位</h3>
+    <div class="infobox">
+      <div class="infobox-label" style="color:var(--gold)">核心主张</div>
+      「玄镜」是一款<strong>个性化综合自我探索 iOS App</strong>，将用户的星座（先天特质）× MBTI（认知风格）× 意象牌（当下状态指引）三维信息融合，生成每日专属洞察与可执行的行动建议，提供高质感、有温度的精神探索体验。
+    </div>
+
+    <h3>核心差异化</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th>市场现状</th><th>玄镜方案</th></tr></thead>
+        <tbody>
+          <tr><td>内容深度</td><td>单一体系解读，缺乏交叉关联</td><td>星座×MBTI×意象牌三维融合，生成个性化洞察</td></tr>
+          <tr><td>行动指引</td><td>读完即止，无下一步</td><td>每个维度附带可执行的「今日行动」建议</td></tr>
+          <tr><td>持续感知</td><td>每天打开看不出变化</td><td>每日能量值+三维度子分数，可视化呈现每日差异</td></tr>
+          <tr><td>回顾价值</td><td>历史记录仅存档</td><td>7日能量趋势图，直观呈现状态波动</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>目标</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>层级</th><th>目标</th><th>衡量指标</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag tag-must">体验目标</span></td><td>用户完成第一次完整探索的转化率 ≥ 70%</td><td>引导完成率</td></tr>
+          <tr><td><span class="tag tag-must">留存目标</span></td><td>次日留存 ≥ 40%，7日留存 ≥ 25%</td><td>D1 / D7 留存</td></tr>
+          <tr><td><span class="tag tag-should">参与目标</span></td><td>每位活跃用户平均每月查看历史记录 ≥ 3 次</td><td>History 页 UV/月</td></tr>
+          <tr><td><span class="tag tag-nice">口碑目标</span></td><td>App Store 评分 ≥ 4.5 星</td><td>ASO 评分</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>范围边界（v1.0）</h3>
+    <div class="infobox red">
+      <div class="infobox-label">不在 v1.0 范围内</div>
+      用户注册账号 · 社交分享 · 付费订阅 · AI 实时生成 · 推送通知 · iPad 适配 · 多语言（仅中文）
+    </div>
+  </section>
+
+  <!-- ══ 2. 用户画像 ══ -->
+  <section id="s2">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <h2>用户画像</h2>
+    </div>
+
+    <div class="screens-grid">
+      <div class="screen-card">
+        <div class="screen-card-num">Persona A</div>
+        <h4>都市独居者「晓雯」</h4>
+        <p>25岁，互联网运营，日常通勤刷星座，对 MBTI 熟悉（INFP），睡前习惯做小测试放松，追求高颜值内容，愿意为体验感买单。</p>
+      </div>
+      <div class="screen-card">
+        <div class="screen-card-num">Persona B</div>
+        <h4>泛兴趣探索者「梓睿」</h4>
+        <p>22岁，大三学生，入门塔罗牌自学中，热衷测试各种人格类型工具，对「三者融合」的新颖概念好奇，喜欢截图分享给朋友。</p>
+      </div>
+      <div class="screen-card">
+        <div class="screen-card-num">Persona C</div>
+        <h4>压力释放需求者「志远」</h4>
+        <p>30岁，产品经理，不完全相信体系化解读，但在压力大时愿意用自我探索工具「听听内心的声音」，需要快速、流畅的操作体验，反感繁琐注册。</p>
+      </div>
+    </div>
+
+    <h3>核心用户旅程</h3>
+    <p>用户第一次打开 App → 完成身份设定 → 感受到「这是为我定制的」→ 查看今日能量值与行动建议 → 每天习惯性打开查看 → 在情绪波动时翻看历史趋势图回顾自己的状态变化</p>
+  </section>
+
+  <!-- ══ 3. 信息架构 ══ -->
+  <section id="s3">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <h2>整体信息架构</h2>
+    </div>
+
+    <div class="infobox purple">
+      <div class="infobox-label">导航结构</div>
+      底部 Tab Bar 4 个主入口：<strong>今日 · 选牌 · 历史 · 百科</strong>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>页面</th><th>路径</th><th>核心内容</th><th>优先级</th></tr></thead>
+        <tbody>
+          <tr><td>引导设置</td><td>首次启动专有流程</td><td>生日 + MBTI 选择</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>今日主页</td><td>/today</td><td>身份展示 + 每日能量值 + 今日行动建议</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>选牌流程</td><td>/reading</td><td>3 步骤探索 + 综合洞察（含行动建议）</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>历史记录</td><td>/history</td><td>7日能量趋势图 + 历次探索列表 + 详情</td><td><span class="tag tag-should">P1</span></td></tr>
+          <tr><td>百科-星座</td><td>/wiki/zodiac</td><td>12 星座详情</td><td><span class="tag tag-should">P1</span></td></tr>
+          <tr><td>百科-MBTI</td><td>/wiki/mbti</td><td>16 类型卡片</td><td><span class="tag tag-should">P1</span></td></tr>
+          <tr><td>百科-意象牌</td><td>/wiki/tarot</td><td>22 张大阿尔卡那</td><td><span class="tag tag-nice">P2</span></td></tr>
+          <tr><td>个人设定</td><td>/profile</td><td>修改生日/MBTI + 数据管理</td><td><span class="tag tag-should">P1</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══ 4. 页面详细交互 ══ -->
+  <section id="s4">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <h2>页面详细交互设计</h2>
+    </div>
+
+    <!-- 4.1 引导 -->
+    <h3>4.1 引导设置流程（Onboarding）</h3>
+    <div class="infobox teal">
+      <div class="infobox-label">触发条件</div>
+      仅首次安装启动触发，之后可通过「个人设定」修改。本地 UserDefaults 标记 <code>onboardingCompleted = true</code> 后不再出现。
+    </div>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot">1</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">欢迎页</div>
+          <div class="flow-desc">全屏星空动效背景，App 名称从中心淡入，副标题「探索属于你的内在密码」。点击任意区域进入下一步。</div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot">2</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">生日选择</div>
+          <div class="flow-desc">标题「你出生在哪天？」，使用原生日期滚轮（DatePicker），底部实时显示对应星座名称与图腾符号（从模糊到清晰的 reveal 动效）。点击「下一步」进入步骤 3。</div>
+          <div class="flow-sub">
+            <ul>
+              <li>边界处理：未满 5 岁 / 超过 100 岁 → 提示「请检查日期」，不阻断流程</li>
+              <li>日期联动：实时更新星座标签，无延迟</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot">3</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">MBTI 选择</div>
+          <div class="flow-desc">标题「你是什么人格类型？」，展示 4×4 按钮网格（16 种 MBTI），每个按钮显示类型代码 + 简短标签（如「INFP · 调停者」）。点击时有轻微弹簧动效 + 金色选中态。底部有「我不清楚我的 MBTI」→ 跳至 3.5 步简测（可选）。</div>
+          <div class="flow-sub">
+            <ul>
+              <li>选中状态：按钮边框变金色，背景微亮，其余按钮轻度降低透明度</li>
+              <li>简测（可选）：4 个维度各一道情景题，共 4 题，答完自动得出类型</li>
+              <li>如跳过 MBTI：系统以「未知」标记，首页显示提示引导补充</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot">4</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">身份确认页</div>
+          <div class="flow-desc">居中展示「你是 [星座] · [MBTI]」，大字体仪式感呈现，星座符号 + MBTI 四字母叠加动画。按钮「开始我的第一次探索」→ 进入主 App 并自动触发今日探索流程。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4.2 今日主页 -->
+    <h3>4.2 今日主页（Today）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>区域</th><th>内容</th><th>交互行为</th></tr></thead>
+        <tbody>
+          <tr><td>顶部身份栏</td><td>左：星座名 + 符号；右：MBTI 类型标签</td><td>点击 → 跳转个人设定</td></tr>
+          <tr><td>日期显示</td><td>「今日 · 农历 × 月 × 日」</td><td>仅展示</td></tr>
+          <tr><td><strong>每日能量温度计</strong></td><td>中心数值（55–95），进度条可视化，三个子维度分数（情感 · 事业 · 成长）</td><td>仅展示；今日探索完成后显示完整数据</td></tr>
+          <tr><td>今日指引预览</td><td>当日已探索则显示牌背缩略；未探索显示「等待开启」</td><td>点击「查看完整指引」→ 详情页</td></tr>
+          <tr><td>主 CTA 按钮</td><td>「开始今日探索」（已读则变「重读今日指引」）</td><td>点击 → 选牌流程（已读则直接跳洞察详情）</td></tr>
+          <tr><td><strong>今日行动预览</strong></td><td>一句话行动建议（爱 · 事 · 成长三选一轮播）</td><td>仅展示；探索完成后自动出现</td></tr>
+          <tr><td>快速入口</td><td>横向滚动：「历史」「星座百科」「意象牌义」</td><td>点击各自跳转</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>每日能量温度计 · 交互详情</h4>
+    <p>探索完成后，今日主页中央区域显示能量温度计组件：</p>
+    <div class="wireframe">
+      <div class="wf-title">今日能量温度计 · 线框示意</div>
+      <div class="wf-center" style="margin-bottom:16px">
+        <div style="font-size:10px;color:rgba(240,228,192,.4);letter-spacing:.1em;margin-bottom:4px">今日能量值</div>
+        <div style="font-family:'Noto Serif SC',serif;font-size:42px;color:var(--gold);font-weight:600">78</div>
+        <div style="font-size:12px;color:rgba(240,228,192,.5)">/ 100</div>
+      </div>
+      <div class="wf-center">
+        <div class="wf-bar" style="max-width:240px;margin:8px auto"><div class="wf-bar-fill" style="width:78%"></div></div>
+      </div>
+      <div class="wf-row" style="margin-top:16px">
+        <div class="wf-box" style="text-align:center">
+          <div style="font-size:10px;color:rgba(240,228,192,.4);margin-bottom:4px">❤ 情感</div>
+          <div style="font-family:'Noto Serif SC',serif;font-size:18px;color:var(--gold)">72</div>
+          <div class="wf-bar" style="margin-top:4px"><div class="wf-bar-fill" style="width:72%"></div></div>
+        </div>
+        <div class="wf-box" style="text-align:center">
+          <div style="font-size:10px;color:rgba(240,228,192,.4);margin-bottom:4px">✦ 事业</div>
+          <div style="font-family:'Noto Serif SC',serif;font-size:18px;color:var(--gold)">85</div>
+          <div class="wf-bar" style="margin-top:4px"><div class="wf-bar-fill" style="width:85%"></div></div>
+        </div>
+        <div class="wf-box" style="text-align:center">
+          <div style="font-size:10px;color:rgba(240,228,192,.4);margin-bottom:4px">↑ 成长</div>
+          <div style="font-family:'Noto Serif SC',serif;font-size:18px;color:var(--gold)">76</div>
+          <div class="wf-bar" style="margin-top:4px"><div class="wf-bar-fill" style="width:76%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>每日固定性</strong>：同一用户同一天无论打开多少次，能量值与指引结果不变（使用 <code>今日日期 + 用户 seed</code> 作为随机种子）。次日零点后自动更新，旧结果存入历史。
+    </div>
+
+    <h4>能量值生成逻辑</h4>
+    <div class="infobox teal">
+      <div class="infobox-label">算法</div>
+      总能量值 = f(seed)，范围 55–95，由当日选中的三张意象牌的 <code>energyWeight</code>（每张牌预置 1–10 的整数权重）加权计算。三个子维度（情感/事业/成长）分别由种子算法独立生成，范围 50–95，三者之和归一化后等于总能量值的 3 倍。同日不变，次日更新。
+    </div>
+
+    <!-- 4.3 选牌流程 -->
+    <h3>4.3 选牌流程（Reading Flow）</h3>
+    <p>共 4 步，使用全屏模态页面，顶部有「× 关闭」按钮（点击弹 ActionSheet 确认是否退出，退出不保存）。</p>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot">①</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">Step 1 · 静心（Intention）</div>
+          <div class="flow-desc">全屏深色背景，中央呼吸动画圈 + 文字渐显「此刻，静下心来，感受内心的回响……」。底部「我准备好了」按钮（约 1.5 秒后可点击，避免误触）。无强制等待，用户随时可点击跳过。</div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot">②</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">Step 2 · 选牌（Card Draw）</div>
+          <div class="flow-desc">展示 7 张牌背面（横向排列，微微扇形展开），用户需点击选择 3 张，分别对应「回顾」「当下」「展望」。</div>
+          <div class="flow-sub">
+            <ul>
+              <li>点击第 1 张：牌微微上移 + 边框高亮，底部出现「回顾」标签</li>
+              <li>点击第 2 张：同上，出现「当下」标签</li>
+              <li>点击第 3 张：同上，出现「展望」标签，触发「查看指引」按钮出现</li>
+              <li>已选满 3 张后，未选中的牌降低透明度并禁止点击</li>
+              <li>可点击已选中的牌取消选中（重新选择），取消时该位置标签消失</li>
+              <li>底部「查看今日指引」按钮，选满 3 张后由灰变金可点击</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot">③</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">Step 3 · 开牌动画（Reveal）</div>
+          <div class="flow-desc">点击「查看今日指引」后，3 张牌依次以 3D 翻转动效正面朝上，时间间隔 0.4s，每张翻开后震动一下（触觉反馈）。所有牌翻开后，底部出现「查看完整指引」按钮（向上弹出动效）。</div>
+          <div class="flow-sub">
+            <ul>
+              <li>开牌过程中用户不可操作（防止打断动画）</li>
+              <li>动画总时长约 2 秒，Accessibility 模式下跳过动画直接显示结果</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot">④</div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">Step 4 · 综合洞察（Synthesis）</div>
+          <div class="flow-desc">独立全屏页。顶部展示 3 张牌的图腾 + 名称 + 位置。中部分 3 个维度 Tab 展示洞察：<strong>情感 · 事业 · 个人成长</strong>。</div>
+          <div class="flow-sub">
+            <ul>
+              <li>每个维度显示 2–3 段文字，文字逐段渐显动效</li>
+              <li><strong>每段洞察末尾附带一条「今日行动」</strong>（15–25 字，口语化，当天可执行），以金色边框卡片样式突出展示</li>
+              <li>底部显示「今日星座提示」和「MBTI 视角」两个折叠卡片（默认折叠，点击展开）</li>
+              <li>右上角「保存到历史」按钮（保存后变为「已记录 ✓」，不可重复保存）</li>
+              <li>底部「重新选牌」→ ActionSheet 确认（今日已有记录则提示将覆盖）</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h4>「今日行动」设计规范</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th>字数</th><th>语气</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td>情感行动</td><td>15–25 字</td><td>口语化，像朋友建议</td><td>「给TA发一条你想了很久但没发的消息」</td></tr>
+          <tr><td>事业行动</td><td>15–25 字</td><td>具体、可执行</td><td>「把你桌上最拖延的那件事先做第一步」</td></tr>
+          <tr><td>成长行动</td><td>15–25 字</td><td>温柔、不强迫</td><td>「今晚睡前花 3 分钟写下今天一件让你开心的事」</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="infobox">
+      <div class="infobox-label" style="color:var(--gold)">行动关联规则</div>
+      行动建议与当日选中的意象牌含义相关联。例如：选中「节制」牌 → 行动偏向「平衡/调和」类；选中「战车牌」→ 行动偏向「推进/执行」类。每张牌预置 3 条情感行动 + 3 条事业行动 + 3 条成长行动，由种子算法选取。
+    </div>
+
+    <!-- 4.4 历史记录 -->
+    <h3>4.4 历史记录（History）</h3>
+
+    <h4>7日能量趋势图</h4>
+    <p>历史记录页面顶部新增能量趋势折线图组件：</p>
+
+    <div class="wireframe">
+      <div class="wf-title">7日能量趋势 · 线框示意</div>
+      <div style="display:flex;align-items:flex-end;justify-content:center;gap:20px;height:100px;padding:10px 0;margin-bottom:8px">
+        <div style="text-align:center"><div style="width:6px;height:40px;border-radius:3px;background:linear-gradient(0deg,rgba(184,144,42,.3),var(--gold));margin:0 auto"></div><div class="wf-chart-label">周一</div></div>
+        <div style="text-align:center"><div style="width:6px;height:52px;border-radius:3px;background:linear-gradient(0deg,rgba(184,144,42,.3),var(--gold));margin:0 auto"></div><div class="wf-chart-label">周二</div></div>
+        <div style="text-align:center"><div style="width:6px;height:48px;border-radius:3px;background:linear-gradient(0deg,rgba(184,144,42,.3),var(--gold));margin:0 auto"></div><div class="wf-chart-label">周三</div></div>
+        <div style="text-align:center"><div style="width:6px;height:60px;border-radius:3px;background:linear-gradient(0deg,rgba(184,144,42,.3),var(--gold));margin:0 auto"></div><div class="wf-chart-label">周四</div></div>
+        <div style="text-align:center"><div style="width:6px;height:55px;border-radius:3px;background:linear-gradient(0deg,rgba(184,144,42,.3),var(--gold));margin:0 auto"></div><div class="wf-chart-label">周五</div></div>
+        <div style="text-align:center"><div style="width:6px;height:68px;border-radius:3px;background:linear-gradient(0deg,rgba(184,144,42,.3),var(--gold));margin:0 auto"></div><div class="wf-chart-label">周六</div></div>
+        <div style="text-align:center"><div style="width:6px;height:72px;border-radius:3px;background:linear-gradient(0deg,rgba(184,144,42,.3),var(--goldL));margin:0 auto"></div><div class="wf-chart-label">今天</div></div>
+      </div>
+      <div style="text-align:center;font-size:11px;color:rgba(240,228,192,.35)">点击柱形可查看当日摘要</div>
+    </div>
+
+    <div class="flow-sub" style="margin:16px 0">
+      <ul>
+        <li>仅展示近 7 天有记录的数据，无记录的天留空断点</li>
+        <li>柱形颜色：上升趋势为亮金色，下降为暗金色，持平为中间色调</li>
+        <li>点击某个柱形，展开该天的简要信息（牌面名称 + 主题句），再点击进入详情</li>
+        <li>不足 7 天数据时，按实际天数展示</li>
+        <li>使用 Swift Charts（iOS 16+ 原生支持）实现，零额外依赖</li>
+      </ul>
+    </div>
+
+    <h4>历史列表</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>元素</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>列表形式</td><td>按时间倒序，每条记录显示：日期、三张牌名称缩略、当日主题句、能量值</td></tr>
+          <tr><td>点击条目</td><td>进入历史详情页，内容与洞察详情页一致（只读，含行动建议回顾）</td></tr>
+          <tr><td>左滑删除</td><td>红色「删除」按钮，弹 Alert 二次确认</td></tr>
+          <tr><td>空状态</td><td>显示插画 + 「还没有记录，开始你的第一次探索吧」+ CTA 按钮</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 4.5 百科 -->
+    <h3>4.5 百科（Encyclopedia）</h3>
+    <p>三个子页签：星座 · MBTI · 意象牌。各以卡片网格展示，点击进入详情。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>子模块</th><th>列表页</th><th>详情页内容</th></tr></thead>
+        <tbody>
+          <tr><td>星座</td><td>12 个星座图腾网格</td><td>日期范围、元素（火/土/风/水）、守护星、性格特质（正面/挑战）、与 MBTI 关联提示</td></tr>
+          <tr><td>MBTI</td><td>16 类型 4×4 网格，按 NT/NF/ST/SF 分组色块</td><td>类型全称、核心特征、优势、盲点、在探索中的认知倾向</td></tr>
+          <tr><td>意象牌</td><td>22 张大阿尔卡那牌面图腾列表</td><td>牌名（中英）、关键词、正向含义、挑战含义、与星座/MBTI 的对应关系</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 4.6 个人设定 -->
+    <h3>4.6 个人设定（Profile）</h3>
+    <div class="infobox">
+      <div class="infobox-label" style="color:var(--gold)">入口</div>
+      今日主页顶部「身份栏」点击，或通过未来 Tab Bar 设置图标进入。
+    </div>
+    <p>可修改生日（联动更新星座）和 MBTI 类型。修改后弹 Alert「更改后今日指引将重新生成，确认更改吗？」，确认后清除今日缓存，历史记录保留。</p>
+
+    <h4>数据管理区域</h4>
+    <p>个人设定页底部新增数据管理区块：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>清除今日缓存</td><td>清除今日能量值和指引，回到未探索状态</td></tr>
+          <tr><td>清除所有历史记录</td><td>二次确认后删除全部历史数据（不可恢复）</td></tr>
+          <tr><td>重置所有数据</td><td>清除全部本地数据，回到首次安装状态，需重新走引导流程</td></tr>
+          <tr><td>隐私政策</td><td>跳转 App 内隐私政策页面</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══ 5. 数据与算法 ══ -->
+  <section id="s5">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <h2>核心数据与算法</h2>
+    </div>
+
+    <h3>5.1 内容矩阵</h3>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">星座 × MBTI 组合</div>
+        <div class="metric-value">192</div>
+        <div class="metric-sub">基础人格组合数</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">意象牌数（大阿）</div>
+        <div class="metric-value">22</div>
+        <div class="metric-sub">每张牌 × 3 位置</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">洞察维度</div>
+        <div class="metric-value">3</div>
+        <div class="metric-sub">情感 · 事业 · 成长</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">每张牌行动建议</div>
+        <div class="metric-value">9</div>
+        <div class="metric-sub">3维度 × 3条/维度</div>
+      </div>
+    </div>
+
+    <h3>5.2 每日固定种子算法</h3>
+    <div class="infobox teal">
+      <div class="infobox-label">算法逻辑</div>
+      <code>seed = hash(用户生日字符串 + MBTI字符串 + 当日日期"YYYY-MM-DD")</code><br><br>
+      使用 seed 初始化伪随机数生成器（LCG 或 Xorshift32），依次决定：<br>
+      ① 选中哪 3 张意象牌 ② 每张牌是否逆位 ③ 选取哪一条洞察文案变体 ④ 选取哪一条行动建议 ⑤ 生成三个子维度能量值。同一天内结果不变，更换日期自动更新。
+    </div>
+
+    <h3>5.3 洞察组合逻辑</h3>
+    <p>综合洞察段落 = <strong>星座基础段</strong> + <strong>MBTI 视角调节句</strong> + <strong>意象牌核心句</strong> + <strong>今日行动建议</strong>，四段拼接后需语义连贯。文案写作规范：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>段落类型</th><th>字数范围</th><th>语气</th><th>举例关键词</th></tr></thead>
+        <tbody>
+          <tr><td>星座基础段</td><td>60–90 字</td><td>陈述性，描述当日能量影响</td><td>「此刻」「能量」「倾向」</td></tr>
+          <tr><td>MBTI 视角调节句</td><td>30–50 字</td><td>个性化，强调认知风格差异</td><td>「以你的方式」「你的直觉」</td></tr>
+          <tr><td>意象牌核心句</td><td>40–60 字</td><td>指引性，点出思考方向</td><td>「牌面指引」「今日提示」</td></tr>
+          <tr><td><strong>今日行动建议</strong></td><td><strong>15–25 字</strong></td><td><strong>口语化，像朋友建议</strong></td><td><strong>「试试」「今天可以」</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.4 能量值权重表</h3>
+    <p>22 张大阿尔卡那牌各预置一个 <code>energyWeight</code> 整数（1–10），用于能量值计算：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>牌名</th><th>权重</th><th>牌名</th><th>权重</th><th>牌名</th><th>权重</th></tr></thead>
+        <tbody>
+          <tr><td>愚者</td><td>7</td><td>魔术师</td><td>9</td><td>女祭司</td><td>6</td></tr>
+          <tr><td>皇后</td><td>8</td><td>皇帝</td><td>8</td><td>教皇</td><td>6</td></tr>
+          <tr><td>恋人</td><td>8</td><td>战车</td><td>9</td><td>力量</td><td>8</td></tr>
+          <tr><td>隐者</td><td>4</td><td>命运之轮</td><td>7</td><td>正义</td><td>7</td></tr>
+          <tr><td>倒吊人</td><td>3</td><td>死神</td><td>5</td><td>节制</td><td>7</td></tr>
+          <tr><td>恶魔</td><td>3</td><td>塔</td><td>2</td><td>星星</td><td>9</td></tr>
+          <tr><td>月亮</td><td>4</td><td>太阳</td><td>10</td><td>审判</td><td>8</td></tr>
+          <tr><td>世界</td><td>9</td><td colspan="4"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.5 本地数据存储</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>数据类型</th><th>存储方式</th><th>字段</th></tr></thead>
+        <tbody>
+          <tr><td>用户档案</td><td>UserDefaults</td><td>birthday, mbtiType, onboardingCompleted</td></tr>
+          <tr><td>今日缓存</td><td>UserDefaults</td><td>todayDate, todayCards[3], todayReadingText, todayEnergy{total, love, career, growth}</td></tr>
+          <tr><td>历史记录</td><td>CoreData</td><td>id, date, cards[3], readingText, actions[3], energy{total, love, career, growth}, zodiac, mbti</td></tr>
+          <tr><td>静态内容</td><td>Swift 常量文件</td><td>ZodiacData, MBTIData, TarotData, ReadingContent, ActionContent, EnergyWeights</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══ 6. 动效规范 ══ -->
+  <section id="s6">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <h2>动效规范</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>动效名称</th><th>触发时机</th><th>参数</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>欢迎页星空粒子</td><td>App 启动</td><td>50–80 个粒子，随机位移，loop</td><td>CAEmitterLayer</td></tr>
+          <tr><td>文字渐显</td><td>引导页各步骤进入</td><td>opacity 0→1，duration 0.6s，ease-in-out</td><td>SwiftUI animation</td></tr>
+          <tr><td>MBTI 按钮选中弹簧</td><td>点击 MBTI 按钮</td><td>scaleEffect 1→0.92→1，spring(0.4, 0.6)</td><td>触觉：light impact</td></tr>
+          <tr><td>能量值数字滚动</td><td>今日主页显示能量值</td><td>数字从 0 滚动至目标值，duration 0.8s</td><td>仅首次展示触发</td></tr>
+          <tr><td>能量条填充</td><td>今日主页显示能量温度计</td><td>宽度 0→目标%，duration 0.6s，ease-out</td><td>与数字滚动同步开始</td></tr>
+          <tr><td>牌扇展开</td><td>进入选牌步骤</td><td>7 张牌从中心向两侧 stagger 展开，delay 0.08s each</td><td>需提前布局防穿模</td></tr>
+          <tr><td>牌选中上移</td><td>点击牌背</td><td>offset y -12，spring animation</td><td>触觉：selection feedback</td></tr>
+          <tr><td>3D 开牌</td><td>点击「查看指引」后依次执行</td><td>rotation3DEffect 0→180°，duration 0.5s，间隔 0.4s</td><td>翻至 90° 时切换正反面图片</td></tr>
+          <tr><td>洞察文字渐显</td><td>进入洞察详情页</td><td>每段 opacity 0→1 + translateY，duration 0.4s，间隔 0.15s</td><td>Accessibility Reduce Motion：直接显示</td></tr>
+          <tr><td>行动建议卡片</td><td>洞察段落显示后</td><td>从底部滑入 + 金色边框闪烁 1 次</td><td>吸引注意力，突出可执行感</td></tr>
+          <tr><td>趋势图绘制</td><td>历史页进入</td><td>柱形从底部生长至目标高度，stagger 0.08s</td><td>-</td></tr>
+          <tr><td>Tab 切换</td><td>洞察维度 Tab 切换</td><td>内容 crossfade，0.2s</td><td>-</td></tr>
+          <tr><td>页面转场</td><td>全局</td><td>NavigationStack 默认 slide，模态页 sheet</td><td>保持系统一致性</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="infobox red">
+      <div class="infobox-label">可访问性要求</div>
+      检测 <code>UIAccessibility.isReduceMotionEnabled</code>，为 true 时跳过所有装饰性动效，保留功能性过渡（如页面切换）。
+    </div>
+  </section>
+
+  <!-- ══ 7. 视觉规范 ══ -->
+  <section id="s7">
+    <div class="section-header">
+      <div class="section-num">07</div>
+      <h2>视觉设计规范</h2>
+    </div>
+
+    <h3>色板</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>色彩名称</th><th>色值（Dark）</th><th>色值（Light）</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>深宇宙黑</td><td>#0A0910</td><td>-</td><td>主背景（仅深色）</td></tr>
+          <tr><td>星云紫</td><td>#1C1530</td><td>#F2EFF8</td><td>卡片背景</td></tr>
+          <tr><td>宫廷金</td><td>#D4A843</td><td>#B8902A</td><td>强调色、CTA、标题</td></tr>
+          <tr><td>月光银</td><td>#E8E4D9</td><td>#2C2826</td><td>正文主色</td></tr>
+          <tr><td>烟雾灰</td><td>#8A8280</td><td>#6B6055</td><td>辅助文字</td></tr>
+          <tr><td>提醒红</td><td>#8B2020</td><td>#8B2020</td><td>警告、逆位标注</td></tr>
+          <tr><td>能量绿</td><td>#2E7D5B</td><td>#2E7D5B</td><td>能量值上升趋势</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="infobox">
+      <div class="infobox-label" style="color:var(--gold)">暗色模式</div>
+      v1.0 默认深色主题，跟随系统暗色模式。不提供浅色主题切换（v2.0 迭代）。
+    </div>
+
+    <h3>字体规范</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>用途</th><th>字体</th><th>大小</th><th>字重</th></tr></thead>
+        <tbody>
+          <tr><td>大标题（App 名、仪式感文字）</td><td>系统字（Serif，建议 ZCOOL 霞鹜文楷或系统默认）</td><td>34–40 pt</td><td>Bold</td></tr>
+          <tr><td>页面标题</td><td>系统字 SF Pro Display</td><td>22 pt</td><td>Semibold</td></tr>
+          <tr><td>能量数值</td><td>SF Pro Rounded</td><td>42 pt</td><td>Bold</td></tr>
+          <tr><td>正文洞察内容</td><td>SF Pro Text / PingFang SC</td><td>16 pt</td><td>Regular</td></tr>
+          <tr><td>行动建议</td><td>SF Pro Text / PingFang SC</td><td>15 pt</td><td>Medium</td></tr>
+          <tr><td>辅助标签</td><td>SF Pro Text</td><td>13 pt</td><td>Medium</td></tr>
+          <tr><td>牌名英文</td><td>SF Pro Display Italic</td><td>12 pt</td><td>Regular</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>组件规范</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>组件</th><th>尺寸</th><th>圆角</th><th>描边</th></tr></thead>
+        <tbody>
+          <tr><td>主 CTA 按钮</td><td>全宽 - 32pt margin，高 52pt</td><td>12pt</td><td>1pt 金色渐变</td></tr>
+          <tr><td>能量温度计容器</td><td>全宽 - 32pt margin，高 auto</td><td>16pt</td><td>0.5pt 半透明</td></tr>
+          <tr><td>能量进度条</td><td>宽 100%，高 8pt</td><td>4pt</td><td>无</td></tr>
+          <tr><td>行动建议卡片</td><td>内容自适应，最小宽 200pt</td><td>10pt</td><td>1pt 金色</td></tr>
+          <tr><td>意象牌（列表态）</td><td>宽 80pt，高 120pt</td><td>8pt</td><td>0.5pt 金色</td></tr>
+          <tr><td>意象牌（选中态）</td><td>同上</td><td>8pt</td><td>2pt 金色发光</td></tr>
+          <tr><td>趋势图柱形</td><td>宽 28pt，高度按数值缩放</td><td>3pt（顶部）</td><td>无</td></tr>
+          <tr><td>百科卡片</td><td>列 2 列，高 100pt</td><td>12pt</td><td>0.5pt 半透明</td></tr>
+          <tr><td>洞察维度 Tab</td><td>等宽三列，高 36pt</td><td>18pt（胶囊）</td><td>选中背景填充</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══ 8. 用词规范 ══ -->
+  <section id="s8">
+    <div class="section-header">
+      <div class="section-num">08</div>
+      <h2>用词规范与合规说明</h2>
+    </div>
+
+    <h3>设计原则</h3>
+    <p>本产品定位为<strong>自我探索与个人成长工具</strong>，非预测、非决策建议类应用。所有用词遵循以下原则：</p>
+    <div class="infobox">
+      <div class="infobox-label" style="color:var(--gold)">核心准则</div>
+      <strong>指引而非预测</strong>：提供思考方向，不做确定性判断<br>
+      <strong>启发而非断言</strong>：使用「可能」「倾向」「或许」，避免「一定」「肯定」「必然」<br>
+      <strong>自我探索而非外部依赖</strong>：强调「你的内心」「你的选择」「你的直觉」，不暗示外力干预<br>
+      <strong>正向引导</strong>：即使出现挑战性牌面，也以「成长机会」视角呈现
+    </div>
+
+    <h3>禁用词与替换词对照表</h3>
+    <div class="table-wrap">
+      <table class="term-table">
+        <thead><tr><th>禁用表述</th><th>替换为</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr><td>占卜</td><td>每日指引 / 能量探索 / 自我探索</td><td>暗示预测行为</td></tr>
+          <tr><td>预测 / 预知</td><td>洞察 / 分析 / 探索</td><td>暗示确定性判断</td></tr>
+          <tr><td>命运 / 天命 / 宿命</td><td>方向 / 路径 / 趋势</td><td>暗示不可改变的定论</td></tr>
+          <tr><td>揭示命运</td><td>查看今日指引</td><td>暗示预测未来</td></tr>
+          <tr><td>宇宙密码</td><td>内在密码 / 自我密码</td><td>暗示神秘外部力量</td></tr>
+          <tr><td>牌面暗示</td><td>牌面指引 / 牌面提示</td><td>「暗示」过于神秘化</td></tr>
+          <tr><td>宇宙给你的信号</td><td>今日核心提示</td><td>暗示外部超自然力量</td></tr>
+          <tr><td>吉 / 凶 / 不利</td><td>机遇 / 挑战 / 需注意</td><td>封建吉凶判断</td></tr>
+          <tr><td>趋吉避凶</td><td>把握方向 / 化解挑战</td><td>封建用语</td></tr>
+          <tr><td>算命 / 测算</td><td>自我分析 / 特质分析</td><td>明确的封建活动指向</td></tr>
+          <tr><td>改运 / 转运</td><td>提升 / 调整 / 优化</td><td>暗示可通过外部手段改变命运</td></tr>
+          <tr><td>命中注定</td><td>（删除，不使用）</td><td>宿命论表述</td></tr>
+          <tr><td>灵验 / 准不准</td><td>（删除，不使用）</td><td>暗示超自然效力</td></tr>
+          <tr><td>大师 / 法师</td><td>（删除，不使用）</td><td>封建宗教职衔</td></tr>
+          <tr><td>神谕 / 天意</td><td>（删除，不使用）</td><td>明确的封建概念</td></tr>
+          <tr><td>鬼 / 神 / 仙 / 魔</td><td>（避免在功能文案中出现）</td><td>封建/宗教概念</td></tr>
+          <tr><td>风水 / 转运物</td><td>（删除，不使用）</td><td>封建活动</td></tr>
+          <tr><td>逆位 → 不好</td><td>逆位 → 挑战视角 / 反向启示</td><td>避免负面定性</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>文案语气示范</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>场景</th><th>错误示范</th><th>正确示范</th></tr></thead>
+        <tbody>
+          <tr><td>整体引导语</td><td>「探索属于你的宇宙密码」</td><td>「探索属于你的内在密码」</td></tr>
+          <tr><td>选牌按钮</td><td>「揭示我的命运」</td><td>「查看今日指引」</td></tr>
+          <tr><td>正向牌面</td><td>「你今天的运势极好，万事如意」</td><td>「今日能量充沛，适合主动出击」</td></tr>
+          <tr><td>挑战牌面</td><td>「今日凶兆，凡事小心」</td><td>「今日适合放慢脚步，留心细节中的机会」</td></tr>
+          <tr><td>逆位解读</td><td>「逆位不祥，需要化解」</td><td>「逆位提示你关注被忽略的面向」</td></tr>
+          <tr><td>行动建议</td><td>「佩戴红色饰品可转运」</td><td>「今天可以尝试主动联系一位老朋友」</td></tr>
+          <tr><td>App 描述</td><td>「最准的星座占卜大师」</td><td>「融合星座、MBTI 与意象牌的个人探索工具」</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>应用信息标注</h3>
+    <div class="infobox red">
+      <div class="infobox-label">合规声明（全局展示）</div>
+      App 首页底部、所有洞察详情页底部、App Store 描述中均需展示：<br><br>
+      <strong>「本应用所有内容仅供自我探索与娱乐参考，不构成任何形式的专业建议或决策依据。」</strong><br><br>
+      此声明不可隐藏、不可缩小至不可读。
+    </div>
+  </section>
+
+  <!-- ══ 9. 隐私 ══ -->
+  <section id="s9">
+    <div class="section-header">
+      <div class="section-num">09</div>
+      <h2>用户隐私与数据安全</h2>
+    </div>
+
+    <h3>9.1 数据收集策略</h3>
+    <div class="infobox teal">
+      <div class="infobox-label">基本原则</div>
+      v1.0 实现<strong>零数据收集</strong>：无 Analytics SDK、无 Crash 上报、无网络请求、无第三方数据传输。所有数据完全存储在用户设备本地。
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>数据项</th><th>敏感级别</th><th>收集范围</th><th>存储位置</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>出生日期</td><td><span class="tag tag-must">个人敏感</span></td><td>仅用户主动输入</td><td>UserDefaults（本地）</td><td>星座计算</td></tr>
+          <tr><td>MBTI 类型</td><td><span class="tag tag-should">个人偏好</span></td><td>仅用户主动选择</td><td>UserDefaults（本地）</td><td>洞察个性化</td></tr>
+          <tr><td>探索历史</td><td><span class="tag tag-should">使用记录</span></td><td>App 内生成</td><td>CoreData（本地）</td><td>历史回顾、趋势分析</td></tr>
+          <tr><td>设备信息</td><td><span class="tag tag-nice">非敏感</span></td><td><strong>不收集</strong></td><td>-</td><td>-</td></tr>
+          <tr><td>使用行为</td><td><span class="tag tag-nice">非敏感</span></td><td><strong>不收集</strong></td><td>-</td><td>-</td></tr>
+          <tr><td>网络请求</td><td>-</td><td><strong>无（100% 离线）</strong></td><td>-</td><td>-</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>9.2 数据存储安全</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>措施</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>沙盒隔离</td><td>所有数据存储在 App 沙盒内，其他 App 无法访问</td></tr>
+          <tr><td>UserDefaults 加密</td><td>用户档案（生日、MBTI）使用 Keychain 存储敏感字段，UserDefaults 仅存非敏感标记</td></tr>
+          <tr><td>CoreData 加密</td><td>历史记录数据库启用 iOS 文件级加密（NSFileProtectionComplete），设备锁定时数据不可读</td></tr>
+          <tr><td>无网络传输</td><td>App 不包含任何 URLSession 请求、WebSocket 连接或第三方 SDK，数据不可能被上传</td></tr>
+          <tr><td>无剪贴板访问</td><td>App 不主动读取系统剪贴板</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>9.3 用户数据控制权</h3>
+    <p>用户可通过「个人设定 → 数据管理」执行以下操作：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作</th><th>影响范围</th><th>可逆性</th></tr></thead>
+        <tbody>
+          <tr><td>修改生日/MBTI</td><td>更新用户档案，清除今日缓存，保留历史</td><td>可再次修改</td></tr>
+          <tr><td>清除今日缓存</td><td>删除今日能量值和指引数据</td><td>不可逆，次日重新生成</td></tr>
+          <tr><td>删除单条历史记录</td><td>仅删除选中的历史条目</td><td>不可逆</td></tr>
+          <tr><td>清除所有历史记录</td><td>删除全部历史数据</td><td>不可逆，二次确认</td></tr>
+          <tr><td>重置所有数据</td><td>清除全部本地数据，回到首次安装状态</td><td>不可逆，二次确认</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>9.4 App Store 隐私标签</h3>
+    <p>在 App Store Connect 的隐私标签（App Privacy）配置中：</p>
+    <div class="infobox">
+      <div class="infobox-label" style="color:var(--gold)">隐私营养标签</div>
+      <strong>Data Not Collected</strong>：本 App 不收集任何用户数据。<br>
+      所有隐私类别（联系信息、健康、财务、位置、联系人、用户内容、搜索历史、标识符、使用数据、诊断）均标注为「不收集」。
+    </div>
+
+    <h3>9.5 隐私政策</h3>
+    <p>需在 App 内提供可访问的隐私政策页面，内容包括：</p>
+    <div class="flow-sub" style="margin:12px 0">
+      <ul>
+        <li>应用名称与开发者信息</li>
+        <li>明确声明不收集任何个人数据</li>
+        <li>说明本地存储的数据类型和用途</li>
+        <li>说明用户可通过 App 内功能自行删除所有数据</li>
+        <li>说明无第三方 SDK、无数据共享</li>
+        <li>联系方式（隐私相关咨询）</li>
+        <li>政策生效日期与更新记录</li>
+      </ul>
+    </div>
+
+    <h3>9.6 合规依据</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>法规 / 规范</th><th>适用说明</th></tr></thead>
+        <tbody>
+          <tr><td>Apple App Store 审核指南 §5.1</td><td>隐私政策要求、数据收集声明</td></tr>
+          <tr><td>Apple ATT 框架</td><td>v1.0 不收集数据，不触发 ATT 弹窗</td></tr>
+          <tr><td>《个人信息保护法》</td><td>最小必要原则：仅收集生日和 MBTI 类型</td></tr>
+          <tr><td>《数据安全法》</td><td>数据本地存储，不涉及数据出境</td></tr>
+          <tr><td>工信部 App 合规规范</td><td>不收集设备信息、不强制索取权限</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>9.7 权限请求</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>系统权限</th><th>是否需要</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>网络访问</td><td>否</td><td>100% 离线功能</td></tr>
+          <tr><td>位置信息</td><td>否</td><td>不涉及</td></tr>
+          <tr><td>相机/相册</td><td>否</td><td>v1.0 无分享/拍照功能</td></tr>
+          <tr><td>通知权限</td><td>否</td><td>v1.0 无推送通知</td></tr>
+          <tr><td>通讯录</td><td>否</td><td>不涉及</td></tr>
+          <tr><td>Face ID / Touch ID</td><td>否</td><td>无加密访问需求</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>零权限设计</strong>：v1.0 不请求任何系统权限，App Store 审核时无权限相关风险点。用户安装后可立即使用，无需任何授权弹窗。
+    </div>
+  </section>
+
+  <!-- ══ 10. 非功能性需求 ══ -->
+  <section id="s10">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2>非功能性需求</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>类别</th><th>指标</th><th>要求</th></tr></thead>
+        <tbody>
+          <tr><td>启动性能</td><td>冷启动到主页可交互</td><td>≤ 2 秒（iPhone 12 及以上）</td></tr>
+          <tr><td>动画性能</td><td>开牌动画帧率</td><td>≥ 60 fps（ProMotion 设备 ≥ 120 fps）</td></tr>
+          <tr><td>内存占用</td><td>后台静默状态</td><td>≤ 60 MB</td></tr>
+          <tr><td>包体积</td><td>App Store 下载大小</td><td>≤ 30 MB（静态内容本地，无网络资源）</td></tr>
+          <tr><td>兼容性</td><td>最低系统版本</td><td>iOS 16.0+</td></tr>
+          <tr><td>设备支持</td><td>iPhone 机型</td><td>iPhone SE3 至 iPhone 16 Pro Max</td></tr>
+          <tr><td>离线可用</td><td>核心功能离线率</td><td>100%（全本地，无网络依赖）</td></tr>
+          <tr><td>可访问性</td><td>VoiceOver 支持</td><td>所有主要功能可通过 VoiceOver 操作</td></tr>
+          <tr><td>隐私</td><td>数据收集</td><td>v1.0 零数据收集，无 Analytics SDK，无网络请求</td></tr>
+          <tr><td>系统权限</td><td>权限请求</td><td>零权限请求，安装即可用</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══ 11. 迭代路线图 ══ -->
+  <section id="s11">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <h2>迭代路线图</h2>
+    </div>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot" style="border-color:var(--red);color:var(--red)">v1</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">v1.0 · MVP（当前）</div>
+          <div class="flow-desc">引导设置 · 今日主页（含能量温度计）· 选牌流程（含今日行动建议）· 综合洞察 · 历史记录（含 7 日趋势图）· 百科基础版 · 隐私合规</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot" style="border-color:var(--teal);color:var(--teal)">v2</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">v1.1 · 体验增强</div>
+          <div class="flow-desc">推送通知（每日提醒）· 探索分享图生成 · 浅色主题 · iPad 适配 · 动效细化</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot" style="border-color:var(--purpleL);color:var(--purpleL)">v3</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">v2.0 · AI 融合</div>
+          <div class="flow-desc">接入 AI 生成动态个性化洞察 · 用户自定义提问 · 洞察语气风格切换（理性/诗意/温暖）</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left">
+          <div class="flow-dot" style="border-color:var(--gold);color:var(--gold)">v4</div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-title">v3.0 · 社交与变现</div>
+          <div class="flow-desc">账号体系 · 好友兼容性分析 · 高级牌组 IAP · 订阅解锁更多维度</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 12. 验收标准 ══ -->
+  <section id="s12">
+    <div class="section-header">
+      <div class="section-num">12</div>
+      <h2>验收标准与成功指标</h2>
+    </div>
+
+    <h3>功能验收 Checklist</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>验收项</th><th>标准</th><th>优先级</th></tr></thead>
+        <tbody>
+          <tr><td>引导流程完整性</td><td>能完整走通引导 4 步，数据正确存储</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>选牌逻辑</td><td>每次选牌结果由种子决定，同日同结果</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>开牌动画</td><td>3D 翻转流畅，≥ 60fps，触觉反馈正确</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>能量温度计</td><td>每日数值正确生成，三个子维度与总值一致</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>今日行动建议</td><td>每个维度显示行动建议，15–25 字，口语化</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>洞察内容完整</td><td>12 星座 × 16 MBTI × 22 牌 × 3 维度全部有内容</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>7日趋势图</td><td>历史页顶部正确展示近 7 天能量柱形图</td><td><span class="tag tag-should">P1</span></td></tr>
+          <tr><td>历史记录存储</td><td>记录正确保存/读取/删除，含能量值字段</td><td><span class="tag tag-should">P1</span></td></tr>
+          <tr><td>百科内容展示</td><td>所有条目可正常浏览，无空白页</td><td><span class="tag tag-should">P1</span></td></tr>
+          <tr><td>离线可用</td><td>飞行模式下核心功能完全正常</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>Reduce Motion</td><td>开启后无装饰动效，功能不受影响</td><td><span class="tag tag-should">P1</span></td></tr>
+          <tr><td>用词合规</td><td>全文案无封建/预测性用词，合规声明全局可见</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>隐私合规</td><td>无网络请求、零数据收集、隐私政策可访问</td><td><span class="tag tag-must">P0</span></td></tr>
+          <tr><td>数据管理</td><td>用户可清除缓存/历史/全部数据，操作正常</td><td><span class="tag tag-should">P1</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>上线后 30 天 KPI</h3>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">引导完成率</div>
+        <div class="metric-value">≥70%</div>
+        <div class="metric-sub">完成设定 / 安装</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">次日留存</div>
+        <div class="metric-value">≥40%</div>
+        <div class="metric-sub">D1 Retention</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">7日留存</div>
+        <div class="metric-value">≥25%</div>
+        <div class="metric-sub">D7 Retention</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">评分目标</div>
+        <div class="metric-value">≥4.5</div>
+        <div class="metric-sub">App Store 星级</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 13. 风险 ══ -->
+  <section id="s13">
+    <div class="section-header">
+      <div class="section-num">13</div>
+      <h2>风险与对策</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>风险</th><th>可能性</th><th>影响</th><th>对策</th></tr></thead>
+        <tbody>
+          <tr><td>App Store 审核因自我探索类内容被拒</td><td class="risk-med">中</td><td class="risk-high">高</td><td>全面执行用词规范，所有文案经合规审查；全局展示「仅供自我探索与娱乐参考」声明；App Store 分类选择「生活」而非「娱乐」</td></tr>
+          <tr><td>文案内容量大，写作周期超期</td><td class="risk-high">高</td><td class="risk-high">高</td><td>优先完成 12 × 16 基础组合 × 1 条，再补充变体；行动建议按牌 × 维度独立编写，复用率高</td></tr>
+          <tr><td>开牌动画在低端机型掉帧</td><td class="risk-med">中</td><td class="risk-med">中</td><td>动画降级方案：低端设备改为 2D 翻转（非 3D），设阈值自动切换</td></tr>
+          <tr><td>用户不了解 MBTI，引导流失</td><td class="risk-high">高</td><td class="risk-med">中</td><td>提供「简测模式」4 题快速确定类型；提供「跳过」选项（用默认值）</td></tr>
+          <tr><td>内容单一导致 D7 留存低</td><td class="risk-med">中</td><td class="risk-high">高</td><td>能量温度计每日变化制造「想看今天的数值」动力；行动建议提供可执行的次日打开理由；7日趋势图提供回顾动力</td></tr>
+          <tr><td>能量值算法结果不自然</td><td class="risk-low">低</td><td class="risk-med">中</td><td>限制范围 55–95 避免极端值；连续 3 天相同值的概率极低（22³ 种牌组合）；上线前人工校验 50 组结果</td></tr>
+          <tr><td>用词审查遗漏</td><td class="risk-low">低</td><td class="risk-high">高</td><td>建立自动化关键词扫描工具，提交前全量扫描禁用词表；Code Review 时增加文案合规检查项</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══ 14. 附录 ══ -->
+  <section id="s14">
+    <div class="section-header">
+      <div class="section-num">14</div>
+      <h2>附录</h2>
+    </div>
+
+    <h3>A. 状态机总览</h3>
+    <p>App 主状态流转：</p>
+    <div class="state-row"><div class="state-box">首次启动</div><div class="state-arrow">→</div><div class="state-box">引导流程（4 步）</div></div>
+    <div class="state-row"><div class="state-box">引导完成</div><div class="state-arrow">→</div><div class="state-box">今日主页（未探索态）</div></div>
+    <div class="state-row"><div class="state-box">点击「开始探索」</div><div class="state-arrow">→</div><div class="state-box">静心 → 选牌 → 开牌 → 洞察（含行动建议）</div></div>
+    <div class="state-row"><div class="state-box">洞察完成 · 保存</div><div class="state-arrow">→</div><div class="state-box">今日主页（已探索态，显示能量温度计）</div></div>
+    <div class="state-row"><div class="state-box">次日零点</div><div class="state-arrow">→</div><div class="state-box">今日主页重置（未探索态）</div></div>
+
+    <h3>B. 22 张大阿尔卡那列表</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>牌名（中）</th><th>英文</th><th>核心关键词</th><th>能量权重</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>愚者</td><td>The Fool</td><td>新开始、勇气、天真</td><td>7</td></tr>
+          <tr><td>I</td><td>魔术师</td><td>The Magician</td><td>意志、技能、主动创造</td><td>9</td></tr>
+          <tr><td>II</td><td>女祭司</td><td>High Priestess</td><td>直觉、潜意识、宁静</td><td>6</td></tr>
+          <tr><td>III</td><td>皇后</td><td>The Empress</td><td>丰盛、滋养、感官</td><td>8</td></tr>
+          <tr><td>IV</td><td>皇帝</td><td>The Emperor</td><td>结构、秩序、稳定</td><td>8</td></tr>
+          <tr><td>V</td><td>教皇</td><td>The Hierophant</td><td>传统、信念、指引</td><td>6</td></tr>
+          <tr><td>VI</td><td>恋人</td><td>The Lovers</td><td>选择、关系、价值观</td><td>8</td></tr>
+          <tr><td>VII</td><td>战车</td><td>The Chariot</td><td>意志力、前进、掌控</td><td>9</td></tr>
+          <tr><td>VIII</td><td>力量</td><td>Strength</td><td>勇气、耐心、内在力</td><td>8</td></tr>
+          <tr><td>IX</td><td>隐者</td><td>The Hermit</td><td>内省、独处、寻真</td><td>4</td></tr>
+          <tr><td>X</td><td>命运之轮</td><td>Wheel of Fortune</td><td>转变、循环、机遇</td><td>7</td></tr>
+          <tr><td>XI</td><td>正义</td><td>Justice</td><td>公平、真相、责任</td><td>7</td></tr>
+          <tr><td>XII</td><td>倒吊人</td><td>The Hanged Man</td><td>暂停、新视角、放手</td><td>3</td></tr>
+          <tr><td>XIII</td><td>死神</td><td>Death</td><td>转化、结束、新生</td><td>5</td></tr>
+          <tr><td>XIV</td><td>节制</td><td>Temperance</td><td>平衡、调和、耐心</td><td>7</td></tr>
+          <tr><td>XV</td><td>恶魔</td><td>The Devil</td><td>束缚、欲望、阴影面</td><td>3</td></tr>
+          <tr><td>XVI</td><td>塔</td><td>The Tower</td><td>突变、觉醒、重建</td><td>2</td></tr>
+          <tr><td>XVII</td><td>星星</td><td>The Star</td><td>希望、治愈、灵感</td><td>9</td></tr>
+          <tr><td>XVIII</td><td>月亮</td><td>The Moon</td><td>直觉、深层感知、探索</td><td>4</td></tr>
+          <tr><td>XIX</td><td>太阳</td><td>The Sun</td><td>活力、清晰、喜悦</td><td>10</td></tr>
+          <tr><td>XX</td><td>审判</td><td>Judgement</td><td>觉醒、回顾、重生</td><td>8</td></tr>
+          <tr><td>XXI</td><td>世界</td><td>The World</td><td>完成、整合、圆满</td><td>9</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>C. MBTI 16 类型分组</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>组别</th><th>类型</th><th>别名</th><th>在探索中的认知倾向</th></tr></thead>
+        <tbody>
+          <tr><td>分析者 NT</td><td>INTJ INTP ENTJ ENTP</td><td>建筑师/思想家/指挥官/辩论家</td><td>倾向解读系统规律，用逻辑审视牌面背后的深层结构</td></tr>
+          <tr><td>外交者 NF</td><td>INFJ INFP ENFJ ENFP</td><td>提倡者/调停者/主角/竞选者</td><td>最深度共鸣意象牌象征，洞察偏向情感与意义</td></tr>
+          <tr><td>守护者 SJ</td><td>ISTJ ISFJ ESTJ ESFJ</td><td>物流师/守护者/总裁/执政官</td><td>倾向把探索结果与现实责任挂钩，寻找可执行建议</td></tr>
+          <tr><td>探险者 SP</td><td>ISTP ISFP ESTP ESFP</td><td>鉴赏家/探险家/企业家/表演者</td><td>关注当下行动指引，重感受轻分析</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>D. 隐私政策模板摘要</h3>
+    <div class="infobox">
+      <div class="infobox-label" style="color:var(--gold)">隐私政策要点（完整版另附）</div>
+      <p>1. 本应用不收集、不存储、不传输任何用户个人数据至外部服务器。</p>
+      <p>2. 用户输入的出生日期和 MBTI 类型仅保存在本设备本地存储中，用于生成个性化内容。</p>
+      <p>3. 本应用不包含任何第三方分析工具、广告 SDK 或数据追踪技术。</p>
+      <p>4. 用户可随时通过应用内「个人设定 → 数据管理」删除所有本地数据。</p>
+      <p>5. 卸载应用将自动清除所有本地数据。</p>
+      <p>6. 本应用不请求任何系统权限（网络、位置、相机、通知等均不需要）。</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <span>玄镜 · Mystic Mirror</span> &nbsp;·&nbsp; PRD v2.0 &nbsp;·&nbsp; 2026年6月 &nbsp;·&nbsp; 内部文件，勿外传
+</footer>
+
+</body>
+</html>
