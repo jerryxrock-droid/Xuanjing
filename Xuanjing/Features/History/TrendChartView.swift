@@ -72,9 +72,9 @@ struct LegacyBarChartView: View {
 
 #Preview {
     let readings = [
-        DailyReading(id: UUID(), date: Date(), cards: [], positions: [], energy: EnergyValue(total: 72, love: 70, career: 75, growth: 71), actions: [], insights: []),
-        DailyReading(id: UUID(), date: Date(), cards: [], positions: [], energy: EnergyValue(total: 80, love: 78, career: 82, growth: 80), actions: [], insights: [])
+        DailyReading(id: UUID(), date: Date(), cards: [], positions: [], energy: EnergyValue(total: 72, love: 70, career: 75, growth: 71), actions: [], insights: [], combinationInsight: "", positionInsights: [], personalizedNarratives: []),
+        DailyReading(id: UUID(), date: Date(), cards: [], positions: [], energy: EnergyValue(total: 80, love: 78, career: 82, growth: 80), actions: [], insights: [], combinationInsight: "", positionInsights: [], personalizedNarratives: [])
     ]
-    return TrendChartView(readings: readings)
+    TrendChartView(readings: readings)
         .background(ThemeColors.deepBlack)
 }

@@ -72,7 +72,7 @@ struct CardRevealView: View {
 
     private func completeReading() {
         guard let gen = generator else { return }
-        let reading = gen.generateTodayReading()
+        let reading = gen.generateTodayReading(selectedCards: cards)
         onComplete(reading)
     }
 }

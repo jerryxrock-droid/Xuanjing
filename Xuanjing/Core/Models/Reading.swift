@@ -31,11 +31,30 @@ struct DailyReading: Identifiable, Codable {
     let energy: EnergyValue
     let actions: [String]
     let insights: [String]
+    let combinationInsight: String
+    let positionInsights: [String]
+    let personalizedNarratives: [String] // 情感/事业/成长 三个维度的个性化叙事
 
     enum CardPosition: String, Codable {
         case past = "回顾"
         case present = "当下"
         case future = "展望"
+
+        var description: String {
+            switch self {
+            case .past: return "代表过去的经历或已经形成的影响"
+            case .present: return "代表当前的状态或正在发生的事"
+            case .future: return "代表未来的方向或即将到来的可能"
+            }
+        }
+
+        var guidance: String {
+            switch self {
+            case .past: return "需要回顾和整合的经验"
+            case .present: return "需要觉察和全然接纳的当下"
+            case .future: return "需要意图和期待的方向"
+            }
+        }
     }
 
     var formattedDate: String {
