@@ -3,6 +3,7 @@ import SwiftUI
 struct InsightView: View {
     let reading: DailyReading
     let onSave: () -> Void
+    let onReSelect: () -> Void
 
     @State private var selectedCategory: InsightCategory = .love
     @State private var showContent = false
@@ -49,6 +50,23 @@ struct InsightView: View {
                 }
                 .padding(.horizontal, Theme.Spacing.md)
                 .disabled(isSaved)
+                .opacity(showContent ? 1 : 0)
+
+                // 重新选牌按钮
+                Button(action: onReSelect) {
+                    Text("重新选择意象牌")
+                        .font(Theme.Fonts.caption)
+                        .foregroundColor(ThemeColors.smokeGray)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: Theme.Button.height)
+                        .background(Color.clear)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: Theme.Button.cornerRadius)
+                                .stroke(ThemeColors.smokeGray, lineWidth: 1)
+                        )
+                        .cornerRadius(Theme.Button.cornerRadius)
+                }
+                .padding(.horizontal, Theme.Spacing.md)
                 .opacity(showContent ? 1 : 0)
 
                 Spacer(minLength: Theme.Spacing.xxl)
@@ -277,6 +295,6 @@ struct ActionCardView: View {
             "今天，II「女祭司」出现在你面前。作为白羊座的你，勇敢是深植内心的本能。而作为INTJ类型，你倾向于战略眼光审视全局。你的火元素与女祭司的水元素形成独特组合，火的推动与水的深邃交汇，可能带来情感的深刻体验。在成长旅程，「女祭司」邀请你探索内在的智慧。今天，拥抱这份成长能量，让改变自然发生。"
         ]
     )
-    return InsightView(reading: reading, onSave: {})
+    return InsightView(reading: reading, onSave: {}, onReSelect: {})
         .background(ThemeColors.deepBlack)
 }

@@ -539,7 +539,7 @@ struct TarotCard: Identifiable, Codable, Equatable {
 }
 
 // MARK: - Zodiac
-struct Zodiac: Identifiable, Codable {
+struct Zodiac: Identifiable, Codable, Equatable {
     let id: Int
     let nameCN: String
     let symbol: String
@@ -683,7 +683,7 @@ struct Zodiac: Identifiable, Codable {
 }
 
 // MARK: - MBTI
-struct MBTIType: Identifiable, Codable {
+struct MBTIType: Identifiable, Codable, Equatable {
     let id: String
     let name: String
     let alias: String

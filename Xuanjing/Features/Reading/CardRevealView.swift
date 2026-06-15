@@ -3,6 +3,8 @@ import SwiftUI
 struct CardRevealView: View {
     let cards: [TarotCard]
     let onComplete: (DailyReading) -> Void
+    let overrideZodiac: Zodiac?
+    let overrideMBTI: MBTIType?
 
     @State private var revealedCards: [Bool] = [false, false, false]
     @State private var allRevealed = false
@@ -10,7 +12,12 @@ struct CardRevealView: View {
 
     private var generator: SeedGenerator? {
         guard let profile = UserDefaultsManager.shared.userProfile else { return nil }
-        return SeedGenerator(birthday: profile.birthday, mbti: profile.mbtiType)
+        return SeedGenerator(
+            birthday: profile.birthday,
+            mbti: profile.mbtiType,
+            overrideZodiac: overrideZodiac,
+            overrideMBTI: overrideMBTI
+        )
     }
 
     var body: some View {
@@ -125,6 +132,6 @@ struct CardRevealItem: View {
 }
 
 #Preview {
-    CardRevealView(cards: Array(TarotCard.allCards.prefix(3))) { _ in }
+    CardRevealView(cards: Array(TarotCard.allCards.prefix(3)), onComplete: { _ in }, overrideZodiac: nil, overrideMBTI: nil)
         .background(ThemeColors.deepBlack)
 }

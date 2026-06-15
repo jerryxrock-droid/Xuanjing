@@ -5,21 +5,24 @@ import Foundation
 final class SeedGenerator {
     private let birthday: Date
     private let mbti: String?
+    private let overrideZodiac: Zodiac?
+    private let overrideMBTI: MBTIType?
 
-    init(birthday: Date, mbti: String?) {
+    init(birthday: Date, mbti: String?, overrideZodiac: Zodiac? = nil, overrideMBTI: MBTIType? = nil) {
         self.birthday = birthday
         self.mbti = mbti
+        self.overrideZodiac = overrideZodiac
+        self.overrideMBTI = overrideMBTI
     }
 
-    /// 用户星座
+    /// 用户星座（优先使用override，否则从生日计算）
     var zodiac: Zodiac {
-        Zodiac.from(date: birthday)
+        overrideZodiac ?? Zodiac.from(date: birthday)
     }
 
-    /// 用户MBTI类型
+    /// 用户MBTI类型（优先使用override）
     var mbtiType: MBTIType? {
-        guard let type = mbti else { return nil }
-        return MBTIType.from(id: type)
+        overrideMBTI ?? (mbti != nil ? MBTIType.from(id: mbti!) : nil)
     }
 
     /// 生成今日种子值

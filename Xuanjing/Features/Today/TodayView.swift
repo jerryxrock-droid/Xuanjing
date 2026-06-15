@@ -4,8 +4,17 @@ struct TodayView: View {
     @EnvironmentObject var appState: AppState
     @State private var showContent = false
 
-    private var hasReading: Bool {
-        appState.todayReading != nil
+    @State private var selectedZodiac: Zodiac?
+    @State private var selectedMBTI: MBTIType?
+    @State private var showZodiacPicker = false
+    @State private var showMBTIPicker = false
+
+    private var displayZodiac: Zodiac {
+        selectedZodiac ?? appState.userProfile?.zodiac ?? Zodiac.allZodiacs[0]
+    }
+
+    private var displayMBTI: MBTIType? {
+        selectedMBTI ?? appState.userProfile?.mbti
     }
 
     var body: some View {
@@ -17,42 +26,27 @@ struct TodayView: View {
                 ScrollView {
                     VStack(spacing: Theme.Spacing.lg) {
                         // 顶部身份栏
-                        if let profile = appState.userProfile {
-                            IdentityBar(zodiac: profile.zodiac, mbti: profile.mbti)
-                        }
+                        IdentityBar(
+                            zodiac: displayZodiac,
+                            mbti: displayMBTI,
+                            onZodiacTap: { showZodiacPicker = true },
+                            onMBTITap: { showMBTIPicker = true }
+                        )
 
                         // 日期显示
                         DateDisplay()
 
-                        // 能量温度计
-                        if let reading = appState.todayReading {
-                            EnergyMeterView(energy: reading.energy)
-                        } else {
-                            EmptyEnergyMeter()
-                        }
+                        // 今日幸运
+                        LuckySection(zodiac: displayZodiac)
 
-                        // 今日指引预览
-                        TodayPreviewCard(reading: appState.todayReading)
+                        // 今日 affirm
+                        AffirmationSection(zodiac: displayZodiac)
 
-                        // CTA按钮
-                        NavigationLink(destination: ReadingFlowView()) {
-                            Text(hasReading ? "重读今日指引" : "开始今日探索")
-                                .font(Theme.Fonts.actionText)
-                                .foregroundColor(ThemeColors.deepBlack)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: Theme.Button.height)
-                                .background(ThemeColors.goldGradient)
-                                .cornerRadius(Theme.Button.cornerRadius)
-                        }
-                        .padding(.horizontal, Theme.Spacing.md)
+                        // 今日冥想
+                        MeditationSection(zodiac: displayZodiac)
 
-                        // 今日行动预览
-                        if let reading = appState.todayReading {
-                            ActionPreviewCard(actions: reading.actions)
-                        }
-
-                        // 快速入口
-                        QuickAccessRow()
+                        // 今日成长课题
+                        GrowthSection(zodiac: displayZodiac, mbti: displayMBTI)
 
                         Spacer(minLength: Theme.Spacing.xxl)
                     }
@@ -61,11 +55,23 @@ struct TodayView: View {
             }
             .navigationTitle("")
             .navigationBarHidden(true)
+            .sheet(isPresented: $showZodiacPicker) {
+                ZodiacPickerSheet(selectedZodiac: $selectedZodiac)
+            }
+            .sheet(isPresented: $showMBTIPicker) {
+                MBTIPickerSheet(selectedMBTI: $selectedMBTI)
+            }
         }
         .onAppear {
             withAnimation(.easeOut(duration: 0.6)) {
                 showContent = true
             }
+        }
+        .onChange(of: selectedZodiac) { newValue in
+            appState.updateTemporaryZodiac(newValue)
+        }
+        .onChange(of: selectedMBTI) { newValue in
+            appState.updateTemporaryMBTI(newValue)
         }
     }
 }
@@ -74,28 +80,44 @@ struct TodayView: View {
 struct IdentityBar: View {
     let zodiac: Zodiac
     let mbti: MBTIType?
+    let onZodiacTap: () -> Void
+    let onMBTITap: () -> Void
 
     var body: some View {
         HStack {
-            HStack(spacing: Theme.Spacing.xs) {
-                Text(zodiac.symbol)
-                    .font(.system(size: 20))
+            Button(action: onZodiacTap) {
+                HStack(spacing: Theme.Spacing.xs) {
+                    Text(zodiac.symbol)
+                        .font(.system(size: 20))
 
-                Text(zodiac.nameCN)
-                    .font(Theme.Fonts.caption)
-                    .foregroundColor(ThemeColors.moonlightSilver)
+                    Text(zodiac.nameCN)
+                        .font(Theme.Fonts.caption)
+                        .foregroundColor(ThemeColors.moonlightSilver)
+
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10))
+                        .foregroundColor(ThemeColors.smokeGray)
+                }
             }
 
             Spacer()
 
             if let mbti = mbti {
-                Text(mbti.id)
-                    .font(Theme.Fonts.caption)
-                    .foregroundColor(ThemeColors.palaceGold)
+                Button(action: onMBTITap) {
+                    HStack(spacing: Theme.Spacing.xs) {
+                        Text(mbti.id)
+                            .font(Theme.Fonts.caption)
+                            .foregroundColor(ThemeColors.palaceGold)
+
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 10))
+                            .foregroundColor(ThemeColors.smokeGray)
+                    }
                     .padding(.horizontal, Theme.Spacing.sm)
                     .padding(.vertical, Theme.Spacing.xs)
                     .background(ThemeColors.nebulaPurple)
                     .cornerRadius(Theme.CornerRadius.small)
+                }
             }
         }
         .padding(.horizontal, Theme.Spacing.md)
@@ -117,158 +139,272 @@ struct DateDisplay: View {
     }
 }
 
-// MARK: - Empty Energy Meter
-struct EmptyEnergyMeter: View {
-    var body: some View {
-        VStack(spacing: Theme.Spacing.md) {
-            RoundedRectangle(cornerRadius: Theme.CornerRadius.large)
-                .fill(ThemeColors.nebulaPurple)
-                .frame(height: 200)
-                .overlay(
-                    VStack(spacing: Theme.Spacing.sm) {
-                        Image(systemName: "moon.stars.fill")
-                            .font(.system(size: 40))
-                            .foregroundColor(ThemeColors.smokeGray)
+// MARK: - Section Header (reused from EncyclopediaView)
+struct SectionHeader: View {
+    let title: String
+    let systemImage: String
 
-                        Text("等待开启")
-                            .font(Theme.Fonts.caption)
-                            .foregroundColor(ThemeColors.smokeGray)
-                    }
-                )
+    var body: some View {
+        HStack(spacing: Theme.Spacing.sm) {
+            Image(systemName: systemImage)
+                .font(.system(size: 14))
+                .foregroundColor(ThemeColors.palaceGold)
+
+            Text(title)
+                .font(Theme.Fonts.caption)
+                .foregroundColor(ThemeColors.palaceGold)
         }
-        .padding(.horizontal, Theme.Spacing.md)
     }
 }
 
-// MARK: - Today Preview Card
-struct TodayPreviewCard: View {
-    let reading: DailyReading?
+// MARK: - Lucky Section (reuses LuckyItem from EncyclopediaView)
+struct LuckySection: View {
+    let zodiac: Zodiac
 
     var body: some View {
-        VStack(spacing: Theme.Spacing.sm) {
-            if let reading = reading {
-                HStack(spacing: Theme.Spacing.md) {
-                    ForEach(Array(zip(reading.cards.indices, reading.cards)), id: \.0) { index, card in
-                        TarotCardMini(card: card, position: reading.positions[index])
-                    }
-                }
+        VStack(alignment: .leading, spacing: Theme.Spacing.md) {
+            SectionHeader(title: "今日幸运", systemImage: "sparkles")
 
-                Text(reading.cards[1].keywords.first ?? "")
-                    .font(Theme.Fonts.caption)
-                    .foregroundColor(ThemeColors.smokeGray)
-            } else {
-                Text("今日尚未探索")
-                    .font(Theme.Fonts.caption)
-                    .foregroundColor(ThemeColors.smokeGray)
+            HStack(spacing: Theme.Spacing.lg) {
+                LuckyItem(
+                    icon: "paintpalette.fill",
+                    label: "幸运色",
+                    items: zodiac.luckyColors.joined(separator: "、")
+                )
+
+                LuckyItem(
+                    icon: "number",
+                    label: "幸运数",
+                    items: zodiac.luckyNumbers.map { String($0) }.joined(separator: "、")
+                )
+            }
+
+            HStack(spacing: Theme.Spacing.lg) {
+                LuckyItem(
+                    icon: "calendar",
+                    label: "幸运日",
+                    items: zodiac.luckyDays.joined(separator: "、")
+                )
+
+                LuckyItem(
+                    icon: "diamond.fill",
+                    label: "幸运石",
+                    items: zodiac.gemstone.joined(separator: "、")
+                )
             }
         }
         .padding(Theme.Spacing.md)
-        .frame(maxWidth: .infinity)
         .background(ThemeColors.nebulaPurple)
         .cornerRadius(Theme.CornerRadius.large)
         .padding(.horizontal, Theme.Spacing.md)
     }
 }
 
-// MARK: - Tarot Card Mini
-struct TarotCardMini: View {
-    let card: TarotCard
-    let position: DailyReading.CardPosition
-
-    var body: some View {
-        VStack(spacing: Theme.Spacing.xs) {
-            ZStack {
-                RoundedRectangle(cornerRadius: Theme.CornerRadius.small)
-                    .fill(ThemeColors.deepBlack)
-                    .frame(width: 50, height: 70)
-
-                // 显示塔罗牌图像
-                Image("tarot_\(card.id)")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 45, height: 65)
-                    .cornerRadius(Theme.CornerRadius.small)
-            }
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.CornerRadius.small)
-                    .stroke(ThemeColors.goldBorder, lineWidth: 0.5)
-            )
-
-            Text(position.rawValue)
-                .font(.system(size: 9))
-                .foregroundColor(ThemeColors.smokeGray)
-        }
-    }
-}
-
-// MARK: - Action Preview Card
-struct ActionPreviewCard: View {
-    let actions: [String]
+// MARK: - Affirmation Section
+struct AffirmationSection: View {
+    let zodiac: Zodiac
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Text("今日行动")
-                .font(Theme.Fonts.caption)
-                .foregroundColor(ThemeColors.smokeGray)
+            SectionHeader(title: "今日 affirm", systemImage: "heart.fill")
 
-            if let action = actions.first {
-                Text(action)
-                    .font(Theme.Fonts.body)
-                    .foregroundColor(ThemeColors.moonlightSilver)
+            Text("「\(zodiac.affirmations.first ?? "")」")
+                .font(.system(size: 15, design: .serif))
+                .italic()
+                .foregroundColor(ThemeColors.moonlightSilver)
+        }
+        .padding(Theme.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ThemeColors.nebulaPurple)
+        .cornerRadius(Theme.CornerRadius.large)
+        .padding(.horizontal, Theme.Spacing.md)
+    }
+}
+
+// MARK: - Meditation Section
+struct MeditationSection: View {
+    let zodiac: Zodiac
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
+            SectionHeader(title: "今日冥想", systemImage: "brain.head.profile")
+
+            Text("「\(zodiac.meditation)」")
+                .font(.system(size: 15, design: .serif))
+                .italic()
+                .foregroundColor(ThemeColors.moonlightSilver)
+        }
+        .padding(Theme.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ThemeColors.nebulaPurple)
+        .cornerRadius(Theme.CornerRadius.large)
+        .padding(.horizontal, Theme.Spacing.md)
+    }
+}
+
+// MARK: - Growth Section
+struct GrowthSection: View {
+    let zodiac: Zodiac
+    let mbti: MBTIType?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.md) {
+            SectionHeader(title: "今日成长课题", systemImage: "arrow.up.circle.fill")
+
+            FlowLayout(spacing: Theme.Spacing.sm) {
+                ForEach(zodiac.challenges.prefix(3), id: \.self) { challenge in
+                    Text(challenge)
+                        .font(Theme.Fonts.caption)
+                        .foregroundColor(ThemeColors.alertRed)
+                        .padding(.horizontal, Theme.Spacing.md)
+                        .padding(.vertical, Theme.Spacing.xs)
+                        .background(ThemeColors.alertRed.opacity(0.15))
+                        .cornerRadius(Theme.CornerRadius.capsule)
+                }
+
+                // MBTI 成长建议
+                if let mbti = mbti {
+                    ForEach(mbti.growth.prefix(2), id: \.self) { growth in
+                        Text(growth)
+                            .font(Theme.Fonts.caption)
+                            .foregroundColor(ThemeColors.energyGreen)
+                            .padding(.horizontal, Theme.Spacing.md)
+                            .padding(.vertical, Theme.Spacing.xs)
+                            .background(ThemeColors.energyGreen.opacity(0.15))
+                            .cornerRadius(Theme.CornerRadius.capsule)
+                    }
+                }
             }
         }
         .padding(Theme.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ThemeColors.nebulaPurple)
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.CornerRadius.large)
-                .stroke(ThemeColors.goldBorder, lineWidth: 1)
-        )
         .cornerRadius(Theme.CornerRadius.large)
         .padding(.horizontal, Theme.Spacing.md)
     }
 }
 
-// MARK: - Quick Access Row
-struct QuickAccessRow: View {
+// MARK: - Zodiac Picker Sheet
+struct ZodiacPickerSheet: View {
+    @Binding var selectedZodiac: Zodiac?
+    @Environment(\.dismiss) var dismiss
+
+    let columns = [
+        GridItem(.flexible()),
+        GridItem(.flexible()),
+        GridItem(.flexible())
+    ]
+
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Theme.Spacing.sm) {
-                QuickAccessButton(title: "历史", systemImage: "clock") {
-                    // Navigate to history
-                }
+        NavigationStack {
+            ZStack {
+                ThemeColors.deepBlack
+                    .ignoresSafeArea()
 
-                QuickAccessButton(title: "星座百科", systemImage: "star") {
-                    // Navigate to zodiac wiki
-                }
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: Theme.Spacing.md) {
+                        ForEach(Zodiac.allZodiacs) { zodiac in
+                            Button(action: {
+                                selectedZodiac = zodiac
+                                dismiss()
+                            }) {
+                                VStack(spacing: Theme.Spacing.sm) {
+                                    Text(zodiac.symbol)
+                                        .font(.system(size: 36))
 
-                QuickAccessButton(title: "意象牌义", systemImage: "square.stack.fill") {
-                    // Navigate to tarot wiki
+                                    Text(zodiac.nameCN)
+                                        .font(Theme.Fonts.caption)
+                                        .foregroundColor(ThemeColors.moonlightSilver)
+
+                                    Text(zodiac.dateRange)
+                                        .font(.system(size: 10))
+                                        .foregroundColor(ThemeColors.smokeGray)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(Theme.Spacing.md)
+                                .background(
+                                    RoundedRectangle(cornerRadius: Theme.CornerRadius.medium)
+                                        .stroke(
+                                            selectedZodiac?.id == zodiac.id ? ThemeColors.palaceGold : ThemeColors.smokeGray.opacity(0.3),
+                                            lineWidth: selectedZodiac?.id == zodiac.id ? 2 : 1
+                                        )
+                                )
+                            }
+                        }
+                    }
+                    .padding(Theme.Spacing.md)
                 }
             }
-            .padding(.horizontal, Theme.Spacing.md)
+            .navigationTitle("选择星座")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(ThemeColors.deepBlack, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("取消") {
+                        dismiss()
+                    }
+                    .foregroundColor(ThemeColors.smokeGray)
+                }
+            }
         }
     }
 }
 
-struct QuickAccessButton: View {
-    let title: String
-    let systemImage: String
-    let action: () -> Void
+// MARK: - MBTI Picker Sheet
+struct MBTIPickerSheet: View {
+    @Binding var selectedMBTI: MBTIType?
+    @Environment(\.dismiss) var dismiss
+
+    let columns = [
+        GridItem(.flexible()),
+        GridItem(.flexible()),
+        GridItem(.flexible()),
+        GridItem(.flexible())
+    ]
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: Theme.Spacing.xs) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 12))
-                Text(title)
-                    .font(Theme.Fonts.caption)
+        NavigationStack {
+            ZStack {
+                ThemeColors.deepBlack
+                    .ignoresSafeArea()
+
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: Theme.Spacing.sm) {
+                        ForEach(MBTIType.allTypes) { mbti in
+                            Button(action: {
+                                selectedMBTI = mbti
+                                dismiss()
+                            }) {
+                                Text(mbti.id)
+                                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                                    .foregroundColor(
+                                        selectedMBTI?.id == mbti.id ? ThemeColors.deepBlack : ThemeColors.moonlightSilver
+                                    )
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, Theme.Spacing.sm)
+                                    .background(
+                                        selectedMBTI?.id == mbti.id ? ThemeColors.palaceGold : ThemeColors.nebulaPurple
+                                    )
+                                    .cornerRadius(Theme.CornerRadius.small)
+                            }
+                        }
+                    }
+                    .padding(Theme.Spacing.md)
+                }
             }
-            .foregroundColor(ThemeColors.moonlightSilver)
-            .padding(.horizontal, Theme.Spacing.md)
-            .padding(.vertical, Theme.Spacing.sm)
-            .background(ThemeColors.nebulaPurple)
-            .cornerRadius(Theme.CornerRadius.capsule)
+            .navigationTitle("选择MBTI")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(ThemeColors.deepBlack, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("取消") {
+                        dismiss()
+                    }
+                    .foregroundColor(ThemeColors.smokeGray)
+                }
+            }
         }
     }
 }

@@ -18,6 +18,8 @@ final class AppState: ObservableObject {
     @Published var userProfile: UserProfile?
     @Published var todayReading: DailyReading?
     @Published var showOnboarding: Bool
+    @Published var temporaryZodiac: Zodiac?
+    @Published var temporaryMBTI: MBTIType?
 
     private let userDefaults = UserDefaultsManager.shared
 
@@ -48,5 +50,21 @@ final class AppState: ObservableObject {
         userProfile = nil
         todayReading = nil
         showOnboarding = true
+    }
+
+    func updateTemporaryZodiac(_ zodiac: Zodiac?) {
+        temporaryZodiac = zodiac
+    }
+
+    func updateTemporaryMBTI(_ mbti: MBTIType?) {
+        temporaryMBTI = mbti
+    }
+
+    var effectiveZodiac: Zodiac {
+        temporaryZodiac ?? userProfile?.zodiac ?? Zodiac.allZodiacs[0]
+    }
+
+    var effectiveMBTI: MBTIType? {
+        temporaryMBTI ?? userProfile?.mbti
     }
 }
