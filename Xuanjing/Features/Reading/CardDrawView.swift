@@ -1,6 +1,13 @@
 import SwiftUI
 
+// MARK: - Card Draw Mode
+enum CardDrawMode {
+    case reading
+    case timing
+}
+
 struct CardDrawView: View {
+    let mode: CardDrawMode
     @Binding var selectedCards: [TarotCard]
     let onComplete: () -> Void
 
@@ -60,9 +67,11 @@ struct CardDrawView: View {
                                 .font(.system(size: 10))
                                 .foregroundColor(ThemeColors.palaceGold)
 
-                            Text(positions[index].rawValue)
-                                .font(.system(size: 8))
-                                .foregroundColor(ThemeColors.smokeGray)
+                            if mode == .reading {
+                                Text(positions[index].rawValue)
+                                    .font(.system(size: 8))
+                                    .foregroundColor(ThemeColors.smokeGray)
+                            }
                         }
                     } else {
                         VStack(spacing: Theme.Spacing.xs) {
@@ -74,9 +83,11 @@ struct CardDrawView: View {
                                         .stroke(ThemeColors.smokeGray.opacity(0.3), lineWidth: 1)
                                 )
 
-                            Text(positions[index].rawValue)
-                                .font(.system(size: 8))
-                                .foregroundColor(ThemeColors.smokeGray)
+                            if mode == .reading {
+                                Text(positions[index].rawValue)
+                                    .font(.system(size: 8))
+                                    .foregroundColor(ThemeColors.smokeGray)
+                            }
                         }
                     }
                 }
@@ -94,7 +105,7 @@ struct CardDrawView: View {
                         ThemeColors.nebulaPurple
                     }
 
-                    Text("查看今日指引")
+                    Text(buttonTitle)
                         .font(Theme.Fonts.actionText)
                         .foregroundColor(selectedCards.count == selectionCount ? ThemeColors.deepBlack : ThemeColors.smokeGray)
                 }
@@ -113,6 +124,15 @@ struct CardDrawView: View {
             withAnimation(.easeOut(duration: 0.6)) {
                 showCards = true
             }
+        }
+    }
+
+    private var buttonTitle: String {
+        switch mode {
+        case .reading:
+            return "查看今日指引"
+        case .timing:
+            return "确认选牌"
         }
     }
 
@@ -163,6 +183,6 @@ struct TarotCardBack: View {
 }
 
 #Preview {
-    CardDrawView(selectedCards: .constant([])) {}
+    CardDrawView(mode: .reading, selectedCards: .constant([])) {}
         .background(ThemeColors.deepBlack)
 }

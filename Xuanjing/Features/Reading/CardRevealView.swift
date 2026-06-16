@@ -1,29 +1,19 @@
 import SwiftUI
 
+// MARK: - Card Reveal Mode
+enum CardRevealMode {
+    case reading                                    // 选牌解读 → DailyReading
+    case timing(TimingQuestion)                      // 时机决策 → TimingEvaluation
+}
+
+// MARK: - Card Reveal View
 struct CardRevealView: View {
     let cards: [TarotCard]
-    let onComplete: (DailyReading) -> Void
-    let overrideZodiac: Zodiac?
-    let overrideMBTI: MBTIType?
+    let mode: CardRevealMode
+    let onComplete: (Any) -> Void
 
     @State private var revealedCards: [Bool] = [false, false, false]
     @State private var allRevealed = false
-    @State private var rotation: Double = 0
-
-    private var tarotGenerator: TarotReadingGenerator? {
-        guard let profile = UserDefaultsManager.shared.userProfile else { return nil }
-        let zodiac = overrideZodiac ?? profile.zodiac
-        let mbti = overrideMBTI ?? profile.mbti
-        let positions: [DailyReading.CardPosition] = [.past, .present, .future]
-        return TarotReadingGenerator(
-            cards: cards,
-            positions: positions,
-            zodiac: zodiac,
-            mbti: mbti,
-            birthday: profile.birthday,
-            date: Date()
-        )
-    }
 
     var body: some View {
         VStack(spacing: Theme.Spacing.xl) {
@@ -41,10 +31,10 @@ struct CardRevealView: View {
 
             Spacer()
 
-            // 查看指引按钮
+            // 完成按钮
             if allRevealed {
                 Button(action: completeReading) {
-                    Text("查看完整指引")
+                    Text(buttonTitle)
                         .font(Theme.Fonts.actionText)
                         .foregroundColor(ThemeColors.deepBlack)
                         .frame(maxWidth: .infinity)
@@ -59,6 +49,15 @@ struct CardRevealView: View {
         .padding(.top, Theme.Spacing.xxl)
         .onAppear {
             revealCardsSequentially()
+        }
+    }
+
+    private var buttonTitle: String {
+        switch mode {
+        case .reading:
+            return "查看完整指引"
+        case .timing:
+            return "查看时机评估"
         }
     }
 
@@ -83,9 +82,35 @@ struct CardRevealView: View {
     }
 
     private func completeReading() {
-        guard let gen = tarotGenerator else { return }
-        let reading = gen.generateReading()
+        switch mode {
+        case .reading:
+            completeReadingMode()
+        case .timing(let question):
+            completeTimingMode(question: question)
+        }
+    }
+
+    private func completeReadingMode() {
+        guard let profile = UserDefaultsManager.shared.userProfile else { return }
+        let positions: [DailyReading.CardPosition] = [.past, .present, .future]
+        let generator = TarotReadingGenerator(
+            cards: cards,
+            positions: positions,
+            zodiac: profile.zodiac,
+            mbti: profile.mbti,
+            birthday: profile.birthday,
+            date: Date()
+        )
+        let reading = generator.generateReading()
         onComplete(reading)
+    }
+
+    private func completeTimingMode(question: TimingQuestion) {
+        let evaluation = TimingCalculator.shared.generateEvaluation(
+            for: question,
+            selectedCards: cards
+        )
+        onComplete(evaluation)
     }
 }
 
@@ -137,6 +162,10 @@ struct CardRevealItem: View {
 }
 
 #Preview {
-    CardRevealView(cards: Array(TarotCard.allCards.prefix(3)), onComplete: { _ in }, overrideZodiac: nil, overrideMBTI: nil)
-        .background(ThemeColors.deepBlack)
+    CardRevealView(
+        cards: Array(TarotCard.majorArcanaCards.prefix(3)),
+        mode: .reading,
+        onComplete: { _ in }
+    )
+    .background(ThemeColors.deepBlack)
 }
