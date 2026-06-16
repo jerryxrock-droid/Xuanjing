@@ -168,10 +168,8 @@ struct TimingView: View {
     // MARK: - Card Selection View
     private func generateResult() {
         let question = TimingQuestion(question: questionText, category: selectedCategory)
-        let zodiac = appState.effectiveZodiac
         evaluation = TimingCalculator.shared.generateEvaluation(
             for: question,
-            zodiac: zodiac,
             selectedCards: selectedTimingCards
         )
         showCardSelection = false

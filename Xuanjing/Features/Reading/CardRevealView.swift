@@ -10,13 +10,18 @@ struct CardRevealView: View {
     @State private var allRevealed = false
     @State private var rotation: Double = 0
 
-    private var generator: SeedGenerator? {
+    private var tarotGenerator: TarotReadingGenerator? {
         guard let profile = UserDefaultsManager.shared.userProfile else { return nil }
-        return SeedGenerator(
+        let zodiac = overrideZodiac ?? profile.zodiac
+        let mbti = overrideMBTI ?? profile.mbti
+        let positions: [DailyReading.CardPosition] = [.past, .present, .future]
+        return TarotReadingGenerator(
+            cards: cards,
+            positions: positions,
+            zodiac: zodiac,
+            mbti: mbti,
             birthday: profile.birthday,
-            mbti: profile.mbtiType,
-            overrideZodiac: overrideZodiac,
-            overrideMBTI: overrideMBTI
+            date: Date()
         )
     }
 
@@ -78,8 +83,8 @@ struct CardRevealView: View {
     }
 
     private func completeReading() {
-        guard let gen = generator else { return }
-        let reading = gen.generateTodayReading(selectedCards: cards)
+        guard let gen = tarotGenerator else { return }
+        let reading = gen.generateReading()
         onComplete(reading)
     }
 }

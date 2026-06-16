@@ -77,6 +77,7 @@ struct TimingEvaluation: Identifiable {
     let warnings: [String]
     let tarotCards: [TarotCard]
     let advice: String
+    let cardAnalysis: String  // 纯牌解读（100% Card Truth）
 
     init(
         question: TimingQuestion,
@@ -85,7 +86,8 @@ struct TimingEvaluation: Identifiable {
         bestDates: [Date],
         warnings: [String],
         tarotCards: [TarotCard],
-        advice: String
+        advice: String,
+        cardAnalysis: String = ""
     ) {
         self.id = UUID()
         self.question = question
@@ -96,6 +98,7 @@ struct TimingEvaluation: Identifiable {
         self.warnings = warnings
         self.tarotCards = tarotCards
         self.advice = advice
+        self.cardAnalysis = cardAnalysis
     }
 
     var scoreLevel: String {

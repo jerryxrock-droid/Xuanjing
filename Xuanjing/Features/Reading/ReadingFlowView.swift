@@ -14,17 +14,19 @@ struct ReadingFlowView: View {
 
                 switch currentStep {
                 case 0:
-                    IntentionView(onComplete: { currentStep = 1 })
+                    ReadingEntryCardView(onSelectTarot: { currentStep = 1 }, onSelectTiming: { currentStep = 10 })
                 case 1:
-                    CardDrawView(selectedCards: $selectedCards, onComplete: { currentStep = 2 })
+                    IntentionView(onComplete: { currentStep = 2 })
                 case 2:
+                    CardDrawView(selectedCards: $selectedCards, onComplete: { currentStep = 3 })
+                case 3:
                     CardRevealView(
                         cards: selectedCards,
-                        onComplete: { reading = $0; currentStep = 3 },
+                        onComplete: { reading = $0; currentStep = 4 },
                         overrideZodiac: appState.effectiveZodiac,
                         overrideMBTI: appState.effectiveMBTI
                     )
-                case 3:
+                case 4:
                     if let reading = reading {
                         InsightView(reading: reading, onSave: {
                             appState.cacheTodayReading(reading)
@@ -33,6 +35,8 @@ struct ReadingFlowView: View {
                             currentStep = 0
                         })
                     }
+                case 10:
+                    TimingView(onBack: { currentStep = 0 })
                 default:
                     EmptyView()
                 }
@@ -40,6 +44,95 @@ struct ReadingFlowView: View {
             .navigationTitle("")
             .navigationBarHidden(true)
         }
+    }
+}
+
+// MARK: - Reading Entry Card View
+struct ReadingEntryCardView: View {
+    let onSelectTarot: () -> Void
+    let onSelectTiming: () -> Void
+
+    var body: some View {
+        VStack(spacing: Theme.Spacing.xl) {
+            Spacer()
+
+            // 选牌解读卡片
+            Button(action: onSelectTarot) {
+                HStack(spacing: Theme.Spacing.lg) {
+                    ZStack {
+                        Circle()
+                            .fill(ThemeColors.nebulaPurple)
+                            .frame(width: 60, height: 60)
+
+                        Image(systemName: "tarot.fill")
+                            .font(.system(size: 24))
+                            .foregroundColor(ThemeColors.palaceGold)
+                    }
+
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                        Text("选牌解读")
+                            .font(Theme.Fonts.title)
+                            .foregroundColor(ThemeColors.moonlightSilver)
+
+                        Text("抽取3张牌，探索命运")
+                            .font(Theme.Fonts.caption)
+                            .foregroundColor(ThemeColors.smokeGray)
+                    }
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .foregroundColor(ThemeColors.smokeGray)
+                }
+                .padding(Theme.Spacing.lg)
+                .background(ThemeColors.nebulaPurple.opacity(0.3))
+                .cornerRadius(Theme.CornerRadius.large)
+                .overlay(
+                    RoundedRectangle(cornerRadius: Theme.CornerRadius.large)
+                        .stroke(ThemeColors.palaceGold.opacity(0.2), lineWidth: 1)
+                )
+            }
+
+            // 决策时机卡片
+            Button(action: onSelectTiming) {
+                HStack(spacing: Theme.Spacing.lg) {
+                    ZStack {
+                        Circle()
+                            .fill(ThemeColors.nebulaPurple)
+                            .frame(width: 60, height: 60)
+
+                        Image(systemName: "clock.badge.checkmark.fill")
+                            .font(.system(size: 24))
+                            .foregroundColor(ThemeColors.palaceGold)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                    Text("决策时机")
+                        .font(Theme.Fonts.title)
+                        .foregroundColor(ThemeColors.moonlightSilver)
+
+                    Text("评估当前行动的最佳时机")
+                        .font(Theme.Fonts.caption)
+                        .foregroundColor(ThemeColors.smokeGray)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .foregroundColor(ThemeColors.smokeGray)
+            }
+            .padding(Theme.Spacing.lg)
+            .background(ThemeColors.nebulaPurple.opacity(0.3))
+            .cornerRadius(Theme.CornerRadius.large)
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.CornerRadius.large)
+                    .stroke(ThemeColors.palaceGold.opacity(0.2), lineWidth: 1)
+            )
+
+            Spacer()
+        }
+        .padding(.horizontal, Theme.Spacing.lg)
     }
 }
 
@@ -56,20 +149,28 @@ struct IntentionView: View {
         VStack(spacing: Theme.Spacing.xxl) {
             Spacer()
 
-            // 冥想光球动画 - 圆形边框内填充冥想图片
+            // 冥想光球动画 - 边框和图片一起呼吸
             ZStack {
-                // 外圈金色边框
-                Circle()
-                    .stroke(ThemeColors.palaceGold.opacity(0.5), lineWidth: 3)
-                    .frame(width: 160, height: 160)
+                // 外层：固定尺寸的圆形裁切区域
+                ZStack {
+                    // 内层：边框+图片整体呼吸
+                    ZStack {
+                        // 内部冥想图片（先绘制，在底层）
+                        Image(selectedOrb)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .frame(width: 160, height: 160)
+                            .clipShape(Circle())
 
-                // 内部冥想图片
-                Image(selectedOrb)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 150, height: 150)
-                    .scaleEffect(breathingScale)
-                    .clipShape(Circle())
+                        // 金色边框（后绘制，在顶层）
+                        Circle()
+                            .stroke(ThemeColors.palaceGold.opacity(0.6), lineWidth: 4)
+                            .frame(width: 160, height: 160)
+                    }
+                    .scaleEffect(breathingScale, anchor: .center)
+                }
+                .frame(width: 160, height: 160)
+                .clipShape(Circle())
             }
 
             Text("此刻，静下心来")
